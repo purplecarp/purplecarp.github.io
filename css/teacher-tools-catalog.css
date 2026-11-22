@@ -1,0 +1,11 @@
+/* Keep the shared catalog layout while improving teacher-tool readability. */
+.teacher-tools-catalog #placard-tools { --accent: #137b73; }
+.teacher-tools-catalog .catalog-eyebrow,
+.teacher-tools-catalog .legend a,
+.teacher-tools-catalog .simulation-action,
+.teacher-tools-catalog .catalog-footer a { font-size: 14px; }
+.teacher-tools-catalog .subtitle,
+.teacher-tools-catalog .category-description,
+.teacher-tools-catalog .simulation-description { font-size: 16px; }
+.teacher-tools-catalog .simulation-card-body { justify-content: center; }
+.teacher-tools-catalog .simulation-action { margin-top: 4px; }

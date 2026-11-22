@@ -1,51 +1,118 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-  <head>
-    <meta charset="utf-8">
-    <title>教師常用工具 - 李宜閎</title>
-    <meta content="IE=edge" http-equiv="X-UA-Compatible">
-    <meta content="width=device-width, initial-scale=1" name="viewport">
-    <meta content="教師常用工具" name="description">
-    <link href="images/fish.png" rel="shortcut icon">
-    <link href="css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/style.css" rel="stylesheet">
-    <link href="css/responsive.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Roboto+Slab:400,700" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css?family=Roboto:400,300,500,700" rel="stylesheet" type="text/css">
-    <style>
-      body {
-        background-color: #f5f5f5;
-        padding-top: 2cm;
-      }
-      .tool-menu {
-        max-width: 900px;
-        margin: 0 auto 30px;
-        padding: 30px;
-        background: #fff;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
-      }
-      .tool-menu h3 {
-        margin-top: 0;
-      }
-      .tool-menu .btn {
-        margin-top: 10px;
-      }
-    </style>
-  </head>
-  <body>
-    <a href="index.html" class="back-btn">← 返回首頁</a>
-    <div class="page-header">
-      <div class="container">
-        <h1 class="page-title">教師常用工具</h1>
-        <p class="page-subtitle">請選擇要使用的教師工具</p>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教師常用工具 - 李宜閎</title>
+  <meta name="description" content="依座位安排與姓名立牌分類，透過示意圖選擇座位表設計或座位立牌設計，快速完成班級座位安排與列印準備。">
+  <link rel="icon" href="images/fish.png">
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/simulation-catalog.css">
+  <link rel="stylesheet" href="css/tools-catalog.css">
+  <link rel="stylesheet" href="css/teacher-tools-catalog.css">
+</head>
+<body>
+    <!--HEADER -->
+    <div class="header">
+      <div class="for-sticky">
+        <!--LOGO-->
+        <div class="col-md-2 col-xs-6 logo">
+          <a href="index.html"><img alt="logo" class="logo-nav" src="images/fish.png"></a>
+        </div>
+        <!--/.LOGO END-->
       </div>
+      <div class="menu-wrap" id="site-menu" inert>
+        <nav class="menu">
+          <div class="menu-list">
+            <a data-scroll="" href="index.html#home">
+              <span>首頁</span>
+            </a>
+            <a data-scroll="" href="index.html#about">
+              <span>關於我</span>
+            </a>
+            <a data-scroll="" href="index.html#experience">
+              <span>教學經歷</span>
+            </a>
+            <a href="physics-simulations.html">
+              <span>高中物理內容</span>
+            </a>
+            <a href="teaching-gallery.html">
+              <span>教學剪影</span>
+            </a>
+            <a data-scroll="" href="index.html#skills">
+              <span>專業技能</span>
+            </a>
+            <a data-scroll="" href="index.html#achievements">
+              <span>成果展示</span>
+            </a>
+            <a href="teacher-tools.html" class="active" aria-current="page">
+              <span>教師常用工具</span>
+            </a>
+            <a href="physics-tools.html">
+              <span>其他工具</span>
+            </a>
+            <a data-scroll="" href="index.html#contact">
+              <span>聯絡方式</span>
+            </a>
+          </div>
+        </nav>
+        <button class="close-button" id="close-button">關閉選單</button>
+      </div>
+      <button class="menu-button" id="open-button" aria-label="開啟導覽選單" aria-controls="site-menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button><!--/.for-sticky-->
     </div>
-
-    <main class="tool-menu">
-      <h3>教師常用工具</h3>
-      <a class="btn btn-primary btn-block" href="seat-layout.html">開啟座位表設計</a>
-      <a class="btn btn-default btn-block" href="seat-placards.html">開啟座位立牌設計</a>
+  <div class="content-wrap"><div class="content">
+    <main class="grey-bg tools-catalog teacher-tools-catalog">
+      <div class="container"><div class="row"><div class="col-md-10 col-md-offset-1">
+        <header class="page-header-section">
+          <p class="catalog-eyebrow">班級經營的實用小幫手</p>
+          <h1>教師常用工具</h1>
+          <p class="subtitle">從座位安排到桌上名牌，依分類選擇工具，輕鬆準備班級事務。</p>
+          <nav class="legend" aria-label="教師工具分類快速導覽">
+            <a class="badge-1" href="#seating-tools">座位安排 · 1</a>
+            <a class="badge-5" href="#placard-tools">姓名立牌 · 1</a>
+          </nav>
+        </header>
+        <section class="physics-section" id="seating-tools" aria-labelledby="seating-title">
+          <h2 id="seating-title">座位安排</h2>
+          <p class="category-description">安排教室座位，整理學生名單，製作可列印的班級座位表。</p>
+          <div class="simulation-grid">
+            <a class="simulation-card" href="seat-layout.html">
+              <img src="images/tool-previews/seat-layout.svg" alt="講台前方排列學生座位，藍色座位標示指定位置" width="320" height="210" decoding="async">
+              <span class="simulation-card-body">
+                <strong>座位表設計</strong>
+                <span class="simulation-description">匯入 Excel 學生名單，指定或隨機安排座位，保留綁定位置，再匯出 PDF 或 Word。</span>
+                <span class="simulation-action">開啟座位表設計</span>
+              </span>
+            </a>
+          </div>
+        </section>
+        <section class="physics-section" id="placard-tools" aria-labelledby="placard-title">
+          <h2 id="placard-title">姓名立牌</h2>
+          <p class="category-description">把學生座號與姓名製作成桌上立牌，方便課堂辨識與活動使用。</p>
+          <div class="simulation-grid">
+            <a class="simulation-card" href="seat-placards.html">
+              <img src="images/tool-previews/seat-placards.svg" alt="含座號與姓名的三段式 A4 紙張，沿虛線摺成桌上三角立牌" width="320" height="210" loading="lazy" decoding="async">
+              <span class="simulation-card-body">
+                <strong>座位立牌設計</strong>
+                <span class="simulation-description">從 Excel 貼上座號與姓名，產生每位學生一張 A4 的三段式座位立牌，下載 PDF 後列印摺立。</span>
+                <span class="simulation-action">開啟座位立牌設計</span>
+              </span>
+            </a>
+          </div>
+        </section>
+        <footer class="catalog-footer">
+          <a href="index.html">返回個人首頁</a>
+          <a href="physics-tools.html">瀏覽其他工具</a>
+        </footer>
+      </div></div></div>
     </main>
-  </body>
+  </div></div>
+  <script src="js/tools-catalog.js" defer></script>
+</body>
 </html>
