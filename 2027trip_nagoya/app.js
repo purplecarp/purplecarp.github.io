@@ -78,7 +78,7 @@
       intro: "從高山南下犬山。飛驒大鐘乳石洞待確認。",
       timeline: [
         ["10:00","高山飯店包車出發","f5-p10","原行程"],
-        ["13:00","犬山城下町午餐","f7-p6"],
+        ["13:00","午餐｜犬山城下町","f7-p6"],
         ["13:50","三光稻荷神社","f7-p2"],
         ["14:20","犬山城","f7-p3"],
         ["15:40","山田五平餅店","f7-p4"],
@@ -273,6 +273,21 @@
     }
   };
 
+  const mealPlaceIds = {
+    'f2-p3': '0x600370d6d0d6d3e3:0x7cfa9f81b91b033f',
+    'f3-p1': '0x6003773314bde5b5:0xc712654e2d8617f4',
+    'f3-p9': '0x600371d3f205f1db:0x7d0a6cdf25908262',
+    'f4-p1': '0x600376deaaf9b03b:0xb2fd02ace3380aab',
+    'f4-p6': '0x6003772aa27bffff:0xa41b9d4041f152bd',
+    'f5-p2': '0x5ff871bedf5cfd45:0x49041b04b7d068d5',
+    'f5-p9': '0x6002bad7c4100001:0xeb8ec1f60315c370',
+    'f6-p2': '0x6002bada3ed8331b:0xec7a2535306cd9b8',
+    'f6-p6': '0x6002bbc64eedbd1f:0x7faec231defb6a3c',
+    'f7-p6': '0x60030e8bd69c0001:0xba046df57866ae96',
+    'f7-p8': '0x600370d39c292a63:0x724d696b594c79f2',
+    'f8-p1': '0x600371af61a6bc8d:0xda38ce18059f1ec8'
+  };
+
   const places = new Map(window.TRIP_DATA.folders.flatMap(folder =>
     folder.places.map(place => [place.id, place])
   ));
@@ -290,7 +305,11 @@
     const label = place
       ? `<a href="${mapUrl(place)}" target="_blank" rel="noopener noreferrer">${title} <span aria-hidden="true">↗</span></a>`
       : title;
-    return `<li><time datetime="${time}">${time}</time><div>${label}${status ? `<small>${status}</small>` : ''}</div></li>`;
+    const mealPlaceId = /^(午餐|晚餐)｜/.test(title) ? mealPlaceIds[id] : undefined;
+    const mealPhotos = mealPlaceId
+      ? `<a class="meal-photos" href="https://www.google.com/maps/place//data=!4m3!3m2!1s${mealPlaceId}!10e5" target="_blank" rel="noopener noreferrer" aria-label="${title}的 Google 地圖照片">看 Google 地圖照片 ↗</a>`
+      : '';
+    return `<li><time datetime="${time}">${time}</time><div>${label}${status ? `<small>${status}</small>` : ''}${mealPhotos}</div></li>`;
   }
 
   function photoMarkup(photo) {
@@ -321,20 +340,24 @@
 
   function galleryMarkup(day, index) {
     return `<section class="sight-gallery" aria-label="${day.date}景點照片">
-      <div class="gallery-track" id="gallery-${index}"${day.photos.length > 1 ? ' tabindex="0" aria-label="景點照片，可左右滑動或使用方向鍵"' : ''}>
+      <div class="gallery-track" id="gallery-${index}">
         ${day.photos.map(file => photoMarkup(photos[file])).join('')}
       </div>
-      ${day.photos.length > 1 ? `<div class="gallery-controls">
-        <button type="button" class="gallery-prev" aria-controls="gallery-${index}" aria-label="上一張照片">← 上一張</button>
-        <span class="gallery-count" role="status">1 / ${day.photos.length}</span>
-        <button type="button" class="gallery-next" aria-controls="gallery-${index}" aria-label="下一張照片">下一張 →</button>
-      </div>` : ''}
     </section>`;
   }
 
   function setupGallery(gallery) {
     const track = gallery.querySelector('.gallery-track');
     const slides = [...track.querySelectorAll('.sight-photo')];
+    if (slides.length < 2) return;
+
+    track.tabIndex = 0;
+    track.setAttribute('aria-label', '照片，可左右滑動或使用方向鍵');
+    gallery.insertAdjacentHTML('beforeend', `<div class="gallery-controls">
+      <button type="button" class="gallery-prev" aria-controls="${track.id}" aria-label="上一張照片">← 上一張</button>
+      <span class="gallery-count" role="status"></span>
+      <button type="button" class="gallery-next" aria-controls="${track.id}" aria-label="下一張照片">下一張 →</button>
+    </div>`);
     const previous = gallery.querySelector('.gallery-prev');
     const next = gallery.querySelector('.gallery-next');
     const count = gallery.querySelector('.gallery-count');
@@ -393,9 +416,7 @@
       </div>
     </article>`).join('');
 
-  panels.querySelectorAll('.sight-gallery').forEach(gallery => {
-    if (gallery.querySelector('.gallery-controls')) setupGallery(gallery);
-  });
+  document.querySelectorAll('.sight-gallery').forEach(setupGallery);
 
   const dayTabs = [...tabs.querySelectorAll('.day-tab')];
   const dayPanels = [...panels.querySelectorAll('.day-panel')];
