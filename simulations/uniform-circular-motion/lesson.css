@@ -1,0 +1,326 @@
+.classroom .lesson-stage {
+    --diagram-vertical-space: calc(100vh - 310px);
+    container-type: inline-size;
+}
+
+.classroom.is-presenting .lesson-stage {
+    --diagram-vertical-space: calc(100vh - 180px);
+}
+
+.classroom .view-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.classroom .view-tools .lesson-control {
+    order: 1;
+    margin-left: auto;
+    padding: 0 4px;
+    border: 0;
+}
+
+.classroom .view-tools .lesson-control > label {
+    min-height: 48px;
+    cursor: pointer;
+}
+
+.classroom .force-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 14px;
+}
+
+.classroom .force-key > span::before {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.classroom .weight-key {
+    color: #a82b48;
+}
+
+.classroom .normal-key {
+    color: #216da9;
+}
+
+.classroom #friction-key {
+    color: #92511c;
+}
+
+.classroom #slide-key {
+    color: #137457;
+}
+.classroom .lesson-paired-views {
+    --diagram-deck-height: clamp(366px, min(51cqw, var(--diagram-vertical-space)), 560px);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 10px;
+}
+
+.classroom .lesson-paired-views .comparison-grid {
+    height: calc(var(--diagram-deck-height) + 28px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.classroom .lesson-paired-views .lesson-comparisons > h2 {
+    display: none;
+}
+
+.classroom .lesson-paired-views .comparison-chart h3 {
+    display: block;
+}
+
+.classroom :is(.paired-primary > h2, .lesson-paired-views .comparison-chart h3) {
+    margin: 0 0 4px;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.classroom .lesson-paired-views .canvas-box {
+    height: var(--diagram-deck-height);
+    min-height: 0;
+}
+
+.classroom .lesson-paired-views .comparison-chart {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.classroom .lesson-paired-views .comparison-canvas-box {
+    height: auto;
+}
+
+@container (max-width: 619px) {
+    .classroom .lesson-paired-views {
+        --diagram-deck-height: clamp(210px, 32vh, 278px);
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .classroom .lesson-paired-views .comparison-grid {
+        height: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto;
+    }
+
+    .classroom .lesson-paired-views .comparison-canvas-box {
+        height: clamp(156px, 19vh, 200px);
+    }
+
+    .classroom .force-key {
+        flex-basis: 100%;
+        order: 2;
+    }
+}
+
+@media (max-width: 900px) {
+    .classroom.is-presenting .lesson-controls {
+        top: calc(29px + var(--toolbar-height, 48px));
+    }
+}
+
+.classroom .paired-primary .canvas-box {
+    position: relative;
+}
+
+.classroom .road-state {
+    position: absolute;
+    top: 7px;
+    left: 9px;
+    max-width: calc(100% - 18px);
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: rgb(16 30 46 / 92%);
+    color: #72e8bc;
+    font-size: clamp(16px, 2.8cqw, 25px);
+    line-height: 1.15;
+}
+
+.classroom .road-state.is-sliding {
+    color: #ff8f9e;
+}
+
+:fullscreen .classroom {
+    overflow: hidden;
+}
+
+:fullscreen .classroom :is(.lesson-nav, .lesson-heading, .lesson-notes, .lesson-readouts, .lesson-status, #presentation) {
+    display: none;
+}
+
+:fullscreen .classroom main {
+    max-width: none;
+    height: 100dvh;
+    padding: 0;
+}
+
+:fullscreen .classroom #lesson {
+    height: 100%;
+}
+
+:fullscreen .classroom .lesson-grid {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+}
+
+:fullscreen .classroom .lesson-grid .lesson-stage {
+    display: grid;
+    grid-template:
+        "toolbar" auto
+        "options" auto
+        "diagrams" minmax(0, 1fr)
+        "timeline" auto / minmax(0, 1fr);
+    gap: 4px;
+    min-height: 0;
+    height: 100%;
+    padding: 4px;
+    border: 0;
+    border-radius: 0;
+}
+
+:fullscreen .classroom .lesson-toolbar {
+    grid-area: toolbar;
+    margin: 0;
+}
+
+:fullscreen .classroom .view-tools {
+    grid-area: options;
+    margin: 0;
+}
+
+:fullscreen .classroom :is(.paired-primary > h2, .lesson-paired-views .comparison-chart h3) {
+    margin-bottom: 2px;
+    line-height: 20px;
+}
+
+:fullscreen .classroom .lesson-timeline {
+    grid-area: timeline;
+    margin: 0;
+}
+
+:fullscreen .classroom .lesson-paired-views {
+    grid-area: diagrams;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    gap: 8px;
+}
+
+:fullscreen .classroom .paired-primary {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+:fullscreen .classroom .lesson-paired-views .lesson-comparisons {
+    min-height: 0;
+}
+
+:fullscreen .classroom .lesson-paired-views .comparison-grid {
+    height: 100%;
+    gap: 8px;
+}
+
+:fullscreen .classroom .lesson-paired-views :is(.canvas-box, .comparison-canvas-box) {
+    height: auto;
+    min-height: 0;
+}
+
+:fullscreen .classroom .lesson-grid .lesson-controls {
+    max-height: none;
+    overflow: auto;
+}
+
+:fullscreen .classroom .lesson-controls .help {
+    display: none;
+}
+
+:fullscreen .classroom .lesson-controls .lesson-control {
+    padding: 5px 0;
+}
+
+@media (min-width: 720px) {
+    :fullscreen .classroom .lesson-grid:not(.controls-hidden) {
+        grid-template-columns: minmax(0, 1fr) clamp(218px, 25vw, 280px);
+        gap: 4px;
+    }
+
+    :fullscreen .classroom .lesson-grid .lesson-controls {
+        position: static;
+        width: auto;
+        height: 100%;
+    }
+
+    :fullscreen .classroom .lesson-paired-views {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    :fullscreen .classroom .lesson-paired-views .comparison-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 719px) {
+    :fullscreen .classroom .lesson-grid .lesson-controls {
+        position: fixed;
+        z-index: 5;
+        top: calc(8px + var(--toolbar-height, 48px));
+        right: 6px;
+        bottom: 6px;
+        width: min(340px, calc(100vw - 12px));
+        box-shadow: 0 8px 35px #0005;
+    }
+
+    @container (max-width: 619px) {
+        :fullscreen .classroom .lesson-paired-views {
+            grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+        }
+
+        :fullscreen .classroom .lesson-paired-views .comparison-grid {
+            grid-template-rows: minmax(0, 1fr);
+        }
+    }
+}
+
+@media (min-width: 1220px), (min-width: 800px) and (max-height: 460px) {
+    :fullscreen .classroom .lesson-grid .lesson-stage {
+        grid-template:
+            "toolbar options" auto
+            "diagrams diagrams" minmax(0, 1fr)
+            "timeline timeline" auto / minmax(0, 1fr) auto;
+    }
+}
+
+@media (min-width: 1000px) {
+    :fullscreen .classroom .lesson-grid.controls-hidden .lesson-stage {
+        grid-template:
+            "toolbar options" auto
+            "diagrams diagrams" minmax(0, 1fr)
+            "timeline timeline" auto / minmax(0, 1fr) auto;
+    }
+}
+
+@media (max-width: 619px), (max-height: 460px) {
+    :fullscreen .classroom .force-key {
+        display: none;
+    }
+}
+
+@media (max-height: 460px) {
+    :fullscreen .classroom :is(.paired-primary > h2, .lesson-paired-views .comparison-chart h3) {
+        margin-bottom: 2px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+}

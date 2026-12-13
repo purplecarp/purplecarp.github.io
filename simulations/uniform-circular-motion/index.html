@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>等速圓周運動：車輛過彎 - 物鯉魚教學模擬</title>
+    <meta name="description" content="比較粗糙平面、光滑斜面與粗糙斜面的車輛過彎，從立體圖、側視圖和俯視圖觀察力的分解。">
+    <link rel="icon" href="../../images/fish.png">
+    <link rel="stylesheet" href="../../css/simulations.css">
+    <link rel="stylesheet" href="../../css/classroom.css">
+    <link rel="stylesheet" href="lesson.css">
+    <script defer src="../../js/classroom.js"></script>
+    <script defer src="model.js"></script>
+    <script defer src="lesson.js"></script>
+</head>
+<body class="classroom">
+    <nav class="lesson-nav" aria-label="網站導覽">
+        <a class="lesson-brand" href="../../index.html"><img src="../../images/fish.png" alt="">物鯉魚教學模擬</a>
+        <a href="../../physics-simulations.html">← 返回模擬列表</a>
+    </nav>
+    <main>
+        <header class="lesson-heading">
+            <h1>等速圓周運動：車輛過彎</h1>
+            <p>比較三種路面，觀察車輛如何過彎，以及靜摩擦力不足時如何側滑。</p>
+        </header>
+        <div id="lesson"></div>
+        <div id="view-tools" class="view-tools" hidden>
+            <strong id="road-name" class="road-state"></strong>
+            <div id="force-key" class="force-key" aria-label="受力圖例">
+                <span class="weight-key">重力 <i>mg</i></span>
+                <span class="normal-key">正向力 <i>N</i></span>
+                <span id="friction-key">靜摩擦力 fₛ</span>
+                <span id="slide-key" hidden>側滑軌跡</span>
+            </div>
+        </div>
+        <noscript>請啟用 JavaScript 以操作模擬。下方可閱讀物理原理。</noscript>
+        <details class="lesson-panel lesson-notes">
+            <summary>詳細說明與物理原理</summary>
+            <article>
+                <h2>等速過彎需要什麼力？</h2>
+                <p>車速大小固定，方向持續改變。瞬時速度沿圓周切線，加速度水平指向圓心。重力 <i>mg</i> 鉛直向下，正向力 <i>N</i> 垂直路面，靜摩擦力 <i>f</i><sub>s</sub> 沿路面。</p>
+                <p class="formula">ΣF<sub>r</sub> = mv²/r　　ΣF<sub>z</sub> = 0</p>
+                <p>水平徑向取朝圓心為正，鉛直取向上為正。等速圓周運動的水平合力朝向圓心，切線方向的合力為零。</p>
+            </article>
+            <article>
+                <h2>三種路面</h2>
+                <ul>
+                    <li><strong>粗糙平面</strong>的正向力與重力互相抵消，由朝圓心的靜摩擦力提供向心力。維持圓周運動需滿足 v²/r ≤ μ<sub>s</sub>g。</li>
+                    <li><strong>光滑斜面</strong>的外側較高，正向力向上並向內傾。鉛直分量平衡重力，水平分量提供向心力。「設計速率」模式會依半徑與傾角設定 v₀ = √(rg tan θ)。「自由調速」模式可改變初始車速，低於 v₀ 時車輛起初往內下方滑，高於 v₀ 時起初往外上方滑。兩種模式的摩擦力都是零。</li>
+                    <li><strong>粗糙斜面</strong>低於設計速率時，車有向內側下滑的趨勢，靜摩擦力沿坡向外上方。高於設計速率時，摩擦力沿坡朝內下方。恰好等於設計速率時，靜摩擦力為零。</li>
+                </ul>
+            </article>
+            <article>
+                <h2>受力分解與靜摩擦上限</h2>
+                <p>令 <i>f</i><sub>s</sub> 沿坡向內下方為正。將正向力與靜摩擦力分解後，可得到以下兩式。</p>
+                <p class="formula">N sin θ + f<sub>s</sub> cos θ = mv²/r<br>N cos θ − f<sub>s</sub> sin θ − mg = 0</p>
+                <p>所需靜摩擦力須滿足 |f<sub>s</sub>| ≤ μ<sub>s</sub>N。超出上限時，車輛開始側滑，動摩擦力沿路面反向於橫向滑動。此處假設車輪沿切線自由滾動，動摩擦係數 μₖ = 0.8μₛ。青綠線顯示側滑軌跡。車輛到達路緣時結束演示。如果在路面上重新抓地，車輛會沿新的半徑繼續繞行。</p>
+            </article>
+            <article>
+                <h2>讀圖與模型</h2>
+                <p>側視圖沿車輛切線方向觀看，畫出通過圓心與車輛的鉛直剖面。俯視圖的箭頭是水平投影，符號 ⊙ 表示鉛直向上，⊗ 表示鉛直向下。開啟「力的分解」後，立體圖與側視圖中的同色虛線箭頭，會從原力的起點分別畫出水平徑向 r 與鉛直 z 分量。靜摩擦力、動摩擦力及其分量從一個代表性的車輪接觸點畫出。</p>
+                <p>車輛視為質點，質量固定為 1,000 kg，g = 9.8 m/s²。調整轉彎半徑時，立體圖與俯視圖的環形道路會按比例縮放，側視圖會更新路面剖面的寬度。車身尺寸為示意。三視圖共用時間軸。側視圖與立體圖放大受力箭頭，各圖內的受力比例固定，調整物理參數時重力箭頭長度不變。俯視圖用符號表示重力方向。開關力的分解會保留進度。</p>
+                <p>參考資料 <a href="https://openstax.org/books/college-physics-2e/pages/6-3-centripetal-force">OpenStax《College Physics 2e》§ 6.3 Centripetal Force</a></p>
+            </article>
+        </details>
+    </main>
+</body>
+</html>
