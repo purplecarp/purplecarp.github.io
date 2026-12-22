@@ -56,3 +56,9 @@
 @media (max-width:600px) {
     .blackbody.is-presenting .canvas-box { min-height:335px; }
 }
+
+/* Leave space for all six reference labels and the live temperature. */
+.blackbody .lesson-stage:has(~ #controls #compare:checked) .canvas-box { min-height:330px; }
+@media (max-width:965px) {
+    .blackbody .lesson-stage:has(~ #controls #compare:checked) .canvas-box { min-height:465px; }
+}

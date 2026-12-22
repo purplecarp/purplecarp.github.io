@@ -2,7 +2,10 @@
   'use strict';
   const M = PhysicsModel, C = LessonColors;
   const fixedMax = 400; // kW/(m² nm)
-  const reference = M.state({temperature:3000}, 0);
+  const references = [
+    [8000, '#c0a1ff'], [7000, '#71baff'], [6000, '#4adedf'],
+    [5000, '#87dc91'], [4000, '#ffb577'], [3000, '#ff8c9c']
+  ].map(([temperature, color]) => ({...M.state({temperature}, 0), color}));
   const band = [[0,'#794dff'], [.18,'#307aff'], [.3,'#27e5df'], [.4,'#70e34d'],
     [.5,'#ffdf44'], [.58,'#ff8732'], [.7,'#ff3e38'], [1,'#a72444']];
 
@@ -65,17 +68,62 @@
     return [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(n => n * power >= value) * power;
   }
 
+  function peakMarker(a, x, y, color, above, current) {
+    if (above) {
+      a.line(x - 5, y + 7, x, y, color, 2.5);
+      a.line(x + 5, y + 7, x, y, color, 2.5);
+    } else {
+      a.dot(x, y, current ? 7 : 5, '#101e2e');
+      a.dot(x, y, current ? 5 : 3.5, color);
+    }
+  }
+
+  // Keep labels in temperature order, even when several peaks are near the axis.
+  function comparePeaks(a, curves, X, Y, l, r, t, b) {
+    const {ctx} = a;
+    const width = r - l;
+    const size = width < 270 ? 12 : width < 450 ? 14 : 17;
+    const font = size * (a.large ? 1.2 : 1);
+    ctx.font = font + 'px system-ui,sans-serif';
+    const labels = curves.map((curve, i) => {
+      const x = X(curve.peak), above = Y(curve.peakPower) < t;
+      const y = above ? t : Y(curve.peakPower);
+      const text = Math.round(curve.temperature) + ' K · ' + Math.round(curve.peak) + ' nm' + (above ? ' ↑' : '');
+      const row = t + 12 + i * (b - t - 34) / (curves.length - 1);
+      return {curve, x, y, above, text, row};
+    });
+    const labelX = r - Math.max(...labels.map(item => ctx.measureText(item.text).width)) - 4;
+    ctx.globalAlpha = .75;
+    for (const {curve, x, y, row} of labels) {
+      // A cool object's peak can lie directly under its label on compact screens.
+      a.line(x, y, Math.max(x, labelX - 6), row, curve.color, 1.3);
+    }
+    ctx.globalAlpha = 1;
+    for (const {curve, x, y, above, text, row} of labels) {
+      peakMarker(a, x, y, curve.color, above, curve.current);
+      ctx.fillStyle = '#101e2e';
+      ctx.fillRect(labelX - 3, row - font * .65, r - labelX + 3, font * 1.3);
+      a.text(text, labelX, row + font * .35, curve.color, size);
+    }
+  }
+
   function chart(a, s, left, top) {
     const {ctx, width:w, height:h} = a;
     const small = w - left < (a.large ? 520 : 460);
     const tick = small ? 12 : 15;
-    const maxPeak = a.p.compare ? Math.max(s.peakPower, reference.peakPower) : s.peakPower;
+    const current = {...s, color:C.yellow, current:true};
+    // Avoid duplicate labels when playback rounds to a reference temperature.
+    const curves = a.p.compare
+      ? [...references.filter(ref => ref.temperature !== Math.round(s.temperature)), current]
+          .sort((a, b) => b.temperature - a.temperature)
+      : [current];
+    const maxPeak = curves[0].peakPower;
     const fixed = a.p.fixedAxes;
     const scale = fixed ? 1000 : (maxPeak >= 1e6 ? 1e6 : maxPeak >= 1000 ? 1000 : 1);
     const unit = scale === 1e6 ? 'MW' : scale === 1000 ? 'kW' : 'W';
     const yCount = !fixed && h - top < 260 ? 3 : 4;
     const dy = fixed ? fixedMax / yCount : niceStep(maxPeak / scale * 1.12 / yCount);
-    const longest = a.p.compare ? Math.max(s.peak, reference.peak) : s.peak;
+    const longest = curves[curves.length - 1].peak;
     // Expand smoothly at low T so a hotter peak always moves left on screen.
     const xmax = fixed ? 3000 : 3000 + 1.5 * Math.max(0, longest - 1200);
     const dx = (small ? 1000 : 500) * (xmax > 4000 ? 2 : 1);
@@ -104,7 +152,7 @@
     a.line(l, t, l, b, C.ink);
     a.line(l, b, r, b, C.ink);
 
-    function curve(temperature, comparison) {
+    function curve({temperature, color, current}) {
       ctx.beginPath();
       ctx.moveTo(l, b);
       const count = Math.ceil(r - l);
@@ -112,12 +160,12 @@
         const nm = xmax * i / count;
         ctx.lineTo(X(nm), Y(M.spectrum(nm, temperature)));
       }
-      ctx.lineWidth = comparison ? 2.5 : 3.5;
-      ctx.strokeStyle = comparison ? C.blue : C.yellow;
-      ctx.setLineDash(comparison ? [7, 6] : []);
+      ctx.lineWidth = current ? 3.5 : 2;
+      ctx.strokeStyle = color;
+      ctx.setLineDash(current ? [] : [6, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
-      if (!comparison) {
+      if (!a.p.compare) {
         ctx.lineTo(r, b);
         const area = ctx.createLinearGradient(0, t, 0, b);
         area.addColorStop(0, 'rgba(239,219,114,.20)');
@@ -131,29 +179,27 @@
     ctx.beginPath();
     ctx.rect(l, t, r - l, b - t + 2);
     ctx.clip();
-    if (a.p.compare) curve(reference.temperature, true);
-    curve(s.temperature, false);
+    for (const ref of curves) if (!ref.current) curve(ref);
+    curve(current);
     ctx.restore();
 
     const above = fixed && s.peakPower > fixedMax * 1000;
     const px = X(s.peak), py = above ? t : Y(s.peakPower);
     a.line(px, py, px, b, C.yellow, 1.5, [4, 5]);
-    if (above) {
-      a.line(px - 5, t + 7, px, t, C.yellow, 2.5);
-      a.line(px + 5, t + 7, px, t, C.yellow, 2.5);
+    if (a.p.compare) {
+      comparePeaks(a, curves, X, Y, l, r, t, b);
     } else {
-      a.dot(px, py, 7, '#101e2e');
-      a.dot(px, py, 5, C.yellow);
+      peakMarker(a, px, py, C.yellow, above, true);
+      const peak = Math.round(s.peak) + ' nm · ' + peakBand(s.peak);
+      const label = above && small ? '↑ ' + peak : '峰值 ' + peak + (above ? ' ↑ 超出上限' : '');
+      const labelSize = small ? 14 : 18;
+      ctx.font = labelSize * (a.large ? 1.2 : 1) + 'px system-ui,sans-serif';
+      const half = ctx.measureText(label).width / 2;
+      const cx = Math.min(r - half - 4, Math.max(l + half + 4, px));
+      ctx.fillStyle = '#101e2e';
+      ctx.fillRect(cx - half - 3, py - labelSize * 1.4 - 11, 2 * half + 6, labelSize * 1.4 + 5);
+      a.text(label, cx, py - 12, C.yellow, labelSize, 'center');
     }
-    const peak = Math.round(s.peak) + ' nm · ' + peakBand(s.peak);
-    const label = above && small ? '↑ ' + peak : '峰值 ' + peak + (above ? ' ↑ 超出上限' : '');
-    const labelSize = small ? 14 : 18;
-    ctx.font = labelSize * (a.large ? 1.2 : 1) + 'px system-ui,sans-serif';
-    const half = ctx.measureText(label).width / 2;
-    const cx = Math.min(r - half - 4, Math.max(l + half + 4, px));
-    ctx.fillStyle = '#101e2e';
-    ctx.fillRect(cx - half - 3, py - labelSize * 1.4 - 11, 2 * half + 6, labelSize * 1.4 + 5);
-    a.text(label, cx, py - 12, C.yellow, labelSize, 'center');
 
     const legend = ctx.createLinearGradient(left + 12, 0, left + 42, 0);
     for (const [stop, color] of band) legend.addColorStop(stop, color);
@@ -177,7 +223,7 @@
     controls:[
       {key:'temperature', label:'起始溫度', min:M.MIN, max:M.MAX, step:50, unit:'K'},
       {key:'fixedAxes', label:'固定座標軸', type:'check', display:true},
-      {key:'compare', label:'對照 3000 K 曲線（藍虛線）', type:'check', display:true}
+      {key:'compare', label:'同時對照六條曲線（3000～8000 K，每隔 1000 K）', type:'check', display:true}
     ],
     state:M.state,
     duration:M.duration,
@@ -186,16 +232,17 @@
     metrics:(p, s) => [
       ['黑體溫度', Math.round(s.temperature), 'K · ' + colorName(s.temperature)],
       ['峰值波長', Math.round(s.peak), 'nm · ' + peakBand(s.peak)],
-      ['總輻射功率', totalPower(s), 'MW/m²']
+      ['總輻射功率', totalPower(s), 'MW/m²'],
+      ...(p.compare ? references.map(ref => [ref.temperature + ' K 峰值', Math.round(ref.peak), 'nm']) : [])
     ],
     note:(p, s) => {
       let axes = '座標軸自動縮放。';
       if (p.fixedAxes) {
-        axes = s.peakPower > fixedMax * 1000
-          ? '峰值超出上限，取消勾選「固定座標軸」可查看完整峰頂。'
+        axes = Math.max(s.peakPower, p.compare ? references[0].peakPower : 0) > fixedMax * 1000
+          ? '↑ 表示峰值超出上限，取消勾選「固定座標軸」可查看完整峰頂。'
           : '座標軸固定。';
       }
-      return axes + '球體亮度已正規化。' + (p.compare ? '藍虛線為對照曲線，與同溫實線重合。' : '');
+      return axes + '球體亮度已正規化。' + (p.compare ? '黃實線為目前溫度，峰值在' + peakBand(s.peak) + '。彩色虛線為其他溫度。' : '');
     },
     presets:[
       {label:'① 燈絲　3000 K', values:{temperature:3000},
