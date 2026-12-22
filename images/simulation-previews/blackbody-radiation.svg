@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" width="320" height="210">
+  <defs>
+    <radialGradient id="body">
+      <stop offset=".36" stop-color="#ffca8b"/>
+      <stop offset=".61" stop-color="#ffae61"/>
+      <stop offset=".62" stop-color="#ffac55" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#ffac55" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="light">
+      <stop stop-color="#894bff"/>
+      <stop offset=".22" stop-color="#249aff"/>
+      <stop offset=".4" stop-color="#44de69"/>
+      <stop offset=".53" stop-color="#ffdc4c"/>
+      <stop offset=".72" stop-color="#ff5b28"/>
+      <stop offset="1" stop-color="#ba2843"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="210" rx="12" fill="#101e2e"/>
+  <circle cx="62" cy="91" r="59" fill="url(#body)"/>
+  <g fill="#b9ccdf" font-family="sans-serif" font-size="16">
+    <text x="16" y="27">黑體輻射與色溫</text>
+    <text x="62" y="163" fill="#ffbf7a" text-anchor="middle">3000 K</text>
+    <text x="305" y="188" text-anchor="end">波長 λ</text>
+  </g>
+  <path d="M122 46H302M122 84H302M122 122H302M167 46V160M212 46V160M257 46V160M302 46V160" stroke="#293d52"/>
+  <path d="M122 46V160H302" fill="none" stroke="#b9ccdf" stroke-width="1.5"/>
+  <rect x="145" y="46" width="24" height="113" fill="url(#light)" opacity=".34"/>
+  <rect x="145" y="155" width="24" height="5" fill="url(#light)"/>
+  <path d="M180 65V159" stroke="#efdb72" stroke-dasharray="4 4"/>
+  <path d="M122 159H132C148 159 150 65 180 65S218 135 302 150" fill="none" stroke="#efdb72" stroke-width="3"/>
+  <circle cx="180" cy="65" r="5" fill="#efdb72" stroke="#101e2e" stroke-width="2"/>
+</svg>

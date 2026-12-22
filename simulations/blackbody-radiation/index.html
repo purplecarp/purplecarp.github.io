@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>黑體輻射與色溫 - 物鯉魚教學模擬</title>
+    <meta name="description" content="改變黑體溫度，觀察發光顏色、輻射曲線與峰值波長，探索維恩位移定律與總輻射功率的變化。">
+    <link rel="icon" href="../../images/fish.png">
+    <link rel="stylesheet" href="../../css/simulations.css">
+    <link rel="stylesheet" href="../../css/classroom.css">
+    <link rel="stylesheet" href="lesson.css">
+    <script defer src="../../js/classroom.js"></script>
+    <script defer src="model.js"></script>
+    <script defer src="lesson.js"></script>
+</head>
+<body class="classroom blackbody">
+    <nav class="lesson-nav" aria-label="網站導覽">
+        <a class="lesson-brand" href="../../index.html"><img src="../../images/fish.png" alt="">物鯉魚教學模擬</a>
+        <a href="../../physics-simulations.html">← 返回模擬列表</a>
+    </nav>
+    <main>
+        <header class="lesson-heading">
+            <h1>黑體輻射與色溫</h1>
+            <p>拖動溫度滑桿，觀察黑體的顏色。當溫度升高，輻射曲線的峰值會往哪裡移動？</p>
+        </header>
+        <div id="lesson"></div>
+        <noscript>請啟用 JavaScript 以操作模擬。</noscript>
+        <details class="lesson-panel lesson-notes">
+            <summary>詳細說明與物理原理</summary>
+            <article>
+                <h2>為什麼峰值落在紅外線，仍能看見橙光？</h2>
+                <p>理想黑體能吸收所有入射的電磁波。在熱平衡下，它發出的光譜只由絕對溫度決定。以 3000 K 為例，光譜在約 966 nm 處最強，但在可見光範圍內仍有輻射，且紅光比藍光強。眼睛接收各波長的光，混合後看起來偏橙。</p>
+                <p>黑體的色溫就是它的絕對溫度。圖中的彩帶標出約 380–780 nm 的可見光，左側是紫外線，右側是紅外線。球體以 5 nm 間隔加總可見光譜對人眼三刺激值的貢獻，再轉換為 sRGB。為了看清色差，畫面已正規化亮度，實際輻射強弱請看縱軸與功率讀值。</p>
+            </article>
+            <article>
+                <h2>如何讀黑體輻射曲線？</h2>
+                <p>普朗克定律給出黑體每單位面積、每單位波長向外半球輻射的功率。</p>
+                <p class="formula">M<sub>λ</sub> = 2πhc² / {λ⁵ [exp(hc / λk<sub>B</sub>T) − 1]}</p>
+                <p>h 是普朗克常數，c 是真空光速，k<sub>B</sub> 是波茲曼常數。代入公式時以公尺表示波長 λ，以 K 表示絕對溫度 T。圖中波長改用 nm，縱軸以每 nm 表示光譜輻射出射度。</p>
+                <p>預設固定座標軸，橫軸為 0–3000 nm，縱軸為 0–400 kW/m²/nm，方便比較不同溫度的輻射強度。若低溫曲線貼近橫軸，或高溫峰值超出上限，取消勾選「固定座標軸」即可自動縮放。開啟對照後兩條曲線共用同一組刻度。</p>
+                <p class="formula">維恩位移定律　λ<sub>max</sub>T ≈ 2.898 × 10⁶ nm·K</p>
+                <p class="formula">史蒂芬－波茲曼定律　M = σT⁴</p>
+                <p>溫度加倍，峰值波長減半。將曲線從零到無限大波長積分，得到單位面積的總輻射功率 M，會增為 16 倍。畫面只顯示部分波長，總功率讀值包含圖外的長波尾端。</p>
+            </article>
+            <article>
+                <h2>播放與比較</h2>
+                <p>播放時從設定溫度開始，每秒升高 1000 K，達到 12000 K 後以相同速率降至 1000 K。這是為了觀察光譜而設定的溫度變化，未模擬材料的熱容量或散熱過程。重播會回到設定溫度並暫停。</p>
+                <p>參考資料包括 <a href="https://topex.ucsd.edu/rs/radiation.pdf">加州大學聖地牙哥分校的熱輻射講義</a>、<a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">CIE 1931 標準觀察者</a>及 <a href="https://research.nvidia.com/labs/rtr/publication/wyman2013simple/">Wyman 等人的配色函數近似式</a>。</p>
+            </article>
+        </details>
+    </main>
+</body>
+</html>
