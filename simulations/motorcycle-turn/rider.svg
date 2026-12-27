@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -332 180 332">
+  <defs>
+    <linearGradient id="rubber">
+      <stop stop-color="#080f1a"/><stop offset=".32" stop-color="#384556"/><stop offset=".6" stop-color="#202c3a"/><stop offset="1" stop-color="#060d16"/>
+    </linearGradient>
+    <linearGradient id="shell" x1=".1" x2=".75" y1="0" y2="1">
+      <stop stop-color="#fbffff"/><stop offset=".5" stop-color="#b6d5df"/><stop offset="1" stop-color="#647b94"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#314e69"/><stop offset=".38" stop-color="#172f4a"/><stop offset="1" stop-color="#091324"/>
+    </linearGradient>
+    <linearGradient id="aqua" x2=".35" y2="1">
+      <stop stop-color="#8fffe7"/><stop offset=".36" stop-color="#20d9cb"/><stop offset="1" stop-color="#00787e"/>
+    </linearGradient>
+    <g id="side" stroke="#0b1725" stroke-linejoin="round" stroke-width="2">
+      <!-- Footrest and knee -->
+      <path fill="#132536" d="M14-117 44-126Q57-120 52-94L45-61 33-46 21-50 20-77Z"/>
+      <path fill="#597185" d="M31-83 46-87 43-69 34-59 26-62Z"/>
+      <path fill="#263b52" d="M23-139Q43-146 52-132L57-107 49-91 34-96 27-111Z"/>
+      <path fill="url(#shell)" d="M39-128Q53-130 53-110L48-101 37-104Z"/>
+      <!-- Fork, mirror and handlebar -->
+      <path fill="#d9a75a" d="M12-132H22L21-42 13-37Z"/>
+      <path fill="#8da4b2" d="M12-72H23L22-39 12-37Z"/>
+      <path d="M34-154 57-171 71-172" fill="none" stroke-width="5"/>
+      <path fill="#3c5366" d="M56-176Q69-186 81-178L80-168 61-168Z"/>
+      <path d="M25-153 79-150" stroke-width="8"/>
+      <!-- Fairing and LED headlight -->
+      <path fill="url(#aqua)" d="M0-155 33-168 51-156 44-132 34-98 19-78 12-103 0-114Z"/>
+      <path fill="#133046" d="M25-121 43-133 32-101 22-94Z"/>
+      <path fill="#e9f9ff" d="M15-109 36-127 25-106 18-100Z"/>
+      <path fill="#0c202e" d="M4-136 41-153 37-135 18-123 9-124Z"/>
+      <path fill="#edffff" stroke="#9cfff5" d="M11-134 37-147 32-138 16-130Z"/>
+      <path fill="#fbba4a" d="M44-145 54-147 53-140 42-139Z"/>
+    </g>
+  </defs>
+  <g opacity=".45">
+    <path fill="#1c354b" stroke="#091322" stroke-width="3" d="M-36-197Q-35-218 0-221Q35-218 36-197L21-117H-21Z"/>
+    <use href="#side"/><use href="#side" transform="scale(-1 1)"/>
+  </g>
+  <g opacity=".46" stroke="#081727" stroke-width="2.5" stroke-linejoin="round">
+    <!-- Usagi's ears and face follow the supplied reference, in its original coordinates. -->
+    <g transform="translate(0 -336) scale(.27) translate(-298 0)" stroke="#3a2724" fill="#fcf1cc" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M125 510C74 487 45 441 56 372Q68 250 204 219L234 213C204 156 210 66 235 36Q248 20 267 42C287 64 271 171 278 211L319 210C325 182 313 58 330 35Q340 19 361 35C398 61 389 163 366 217L390 221C476 235 532 303 536 383Q538 466 468 506Q451 525 449 587H147Q143 539 125 510Z" stroke="none"/>
+      <path fill="#f5cace" stroke="none" d="M239 48Q218 80 222 149Q223 183 239 214L255 216Q242 157 250 95Q251 47 239 48ZM346 43Q357 133 343 210L361 218Q381 165 374 94Q372 46 346 43Z"/>
+      <path fill="none" d="M234 213C204 156 210 66 235 36Q248 20 267 42C287 64 271 171 278 211L319 210C325 182 313 58 330 35Q340 19 361 35C398 61 389 163 366 217M204 219Q68 250 56 372Q43 461 125 510M390 221C476 235 532 303 536 383Q538 466 468 506"/>
+      <g fill="#3a2724" stroke="none">
+        <circle cx="229" cy="359" r="28"/><circle cx="367" cy="359" r="28"/>
+        <g fill="white">
+          <ellipse cx="229" cy="349" rx="13" ry="9"/><ellipse cx="230" cy="372" rx="11" ry="5.5"/>
+          <ellipse cx="366" cy="349" rx="13" ry="9"/><ellipse cx="368" cy="371" rx="11" ry="5.5"/>
+        </g>
+        <ellipse cx="168" cy="410" rx="41" ry="29" fill="#f5d0d2"/>
+        <ellipse cx="425" cy="414" rx="41" ry="29" fill="#f5d0d2"/>
+        <path d="M290 406Q298 398 311 403Q309 418 301 423Q290 420 290 406"/>
+      </g>
+      <g fill="none" stroke-width="10">
+        <path d="M161 325Q178 273 226 263M373 266Q426 274 442 335"/>
+        <path d="M265 421Q280 444 301 421Q317 443 332 422M301 422V411M291 449Q296 457 305 456"/>
+        <path d="M146 393L135 419M164 396L155 422M183 401L176 420M199 403L193 421M401 400L393 422M419 400L413 425M438 405L431 425M455 408L449 424"/>
+      </g>
+    </g>
+    <g fill="#fcf1cc" stroke="#3a2724" stroke-width="3.3">
+      <path d="M-46-199Q-70-190-70-158Q-74-146-64-144Q-53-141-54-157L-38-177" />
+      <path d="M46-199Q70-190 70-158Q74-146 64-144Q53-141 54-157L38-177" />
+    </g>
+  </g>
+  <g opacity=".52" stroke="#081727" stroke-width="2.5" stroke-linejoin="round">
+    <path fill="url(#glass)" d="M-31-164-23-183Q0-195 23-183L31-164 19-145H-19Z"/>
+    <path fill="#8bb4ca" opacity=".65" stroke="none" d="M-26-164-20-181-6-184-17-162Z"/>
+    <path fill="url(#aqua)" d="M-26-151-12-154H12L26-151 10-123 0-117-10-123Z"/>
+    <path fill="#132739" d="M-10-132H10L5-123H-5Z"/>
+    <path fill="url(#rubber)" d="M-14-13V-60Q-14-78 0-78Q14-78 14-60V-13Q14-1 0-1Q-14-1-14-13Z"/>
+    <path fill="none" stroke="#536270" stroke-width="1.5" d="M-10-50-3-43M10-41 3-34M-10-32-3-25M10-23 3-16M-10-14-4-8"/>
+    <path fill="url(#aqua)" d="M-19-61-17-89Q0-106 17-89L19-61Q0-72-19-61Z"/>
+    <path fill="#dcfffc" stroke="none" d="M-14-85-6-91-9-73-15-70Z"/>
+  </g>
+</svg>

@@ -46,7 +46,7 @@ test('photoelectric playback continues past 12 seconds and supports pause, resum
  a.reset();assert.equal(a.time,0);assert.equal(a.running,false);assert.equal(a.records.length,1);
 });
 
-test('live wavelength input keeps playback and frame timing while updating emission',()=>{
+test('live wavelength and intensity inputs preserve playback, frame timing and records',()=>{
  const nodes=new Map();
  const node=id=>{
   if(!nodes.has(id))nodes.set(id,{
@@ -76,7 +76,17 @@ test('live wavelength input keeps playback and frame timing while updating emiss
   assert.equal(a.lastState.energy,photo.HC/wavelength);
   assert.equal(a.records.length,1);
  }
+ const intensity=node('intensity'),before=a.lastState;
+ for(const value of [100,0,25]){
+  intensity.value=String(value);intensity.listeners.input();
+  assert.equal(a.running,true);assert.equal(a.time,20);assert.equal(a.previous,1000);
+  assert.equal(a.lastState.rate,24*value/100);
+  assert.deepEqual(a.lastState.photons,before.photons);
+  assert.deepEqual(a.lastState.data,before.data);
+  assert.equal(a.records.length,1);
+ }
  a.tick(1050);assert.ok(a.time>20);
  a.pause();const paused=a.time;input.value='450';input.listeners.input();
+ intensity.value='80';intensity.listeners.input();
  assert.equal(a.running,false);assert.equal(a.time,paused);
 });

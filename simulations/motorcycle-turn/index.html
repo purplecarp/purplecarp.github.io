@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>摩托車過彎與傾角 - 物鯉魚教學模擬</title>
+  <meta name="description" content="調整車速、轉彎半徑與摩擦係數，觀察摩托車傾角、向心力和打滑的臨界條件。">
+  <link rel="icon" href="../../images/fish.png">
+  <link rel="stylesheet" href="../../css/simulations.css">
+  <link rel="stylesheet" href="../../css/classroom.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script defer src="../../js/classroom.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="lesson.js"></script>
+</head>
+<body class="classroom">
+  <nav class="lesson-nav" aria-label="網站導覽">
+    <a class="lesson-brand" href="../../index.html"><img src="../../images/fish.png" alt="">物鯉魚教學模擬</a>
+    <a href="../../physics-simulations.html#physics-2">← 返回模擬列表</a>
+  </nav>
+  <main>
+    <header class="lesson-heading">
+      <h1>摩托車過彎與傾角</h1>
+      <p>拖動「車身傾角」比較不同姿態，勾選「自動計算」就能回到目前車速與半徑所需的傾角。</p>
+    </header>
+    <div id="lesson"></div>
+    <noscript>請啟用 JavaScript 以操作模擬。下方可閱讀例題解析。</noscript>
+    <details class="lesson-panel lesson-notes">
+      <summary>例題解析｜哪些敘述正確？</summary>
+      <article>
+        <p>阿龍與機車的總質量為 100 kg，以 54 km/h（15 m/s）在水平路面等速轉彎。已知 μₛ = 0.75、μₖ = 0.60、g = 10 m/s²，且車輪沒有打滑。</p>
+        <h2>正確選項為 B、C、D</h2>
+        <ul>
+          <li><b>A 錯誤。</b>輪胎純滾動時，接觸點相對地面瞬間靜止。提供向心力的是靜摩擦力。</li>
+          <li><b>B 正確。</b>最大靜摩擦力為 750 N。由 100 × 15² / r ≤ 750 得到 r ≥ 30 m。</li>
+          <li><b>C 正確。</b>地面作用力包含正向力和摩擦力。當 r = 30 m 時，兩力的合力達到最大值 √(1000² + 750²) = 1250 N。</li>
+          <li><b>D 正確。</b>若 θ = 30°，所需半徑為 15² / (10 tan 30°) ≈ 38.97 m，符合條件。</li>
+          <li><b>E 錯誤。</b>不打滑時 θ ≤ arctan 0.75 ≈ 36.87°，所以無法以 53° 穩定過彎。</li>
+        </ul>
+      </article>
+    </details>
+    <details class="lesson-panel lesson-notes">
+      <summary>受力、傾角與模型假設</summary>
+      <article>
+        <h2>為什麼要向彎內傾斜？</h2>
+        <p>把人和車視為一個系統。鉛直方向沒有加速度，正向力 N 抵消重力 mg。水平方向由靜摩擦力提供向心力。為了讓車身不繼續翻轉，地面合力的作用線須通過質心。因此，接觸點到質心的連線與鉛直線夾角 θ 滿足</p>
+        <p class="formula">tan θ = fₛ / N = v² / (rg)　　fₛ = mv² / r ≤ μₛmg</p>
+        <p>所以最小轉彎半徑為 v² / (μₛg)，最大傾角為 arctan μₛ。增加總質量會等比例增加所需向心力和摩擦上限，兩者的比值不變。</p>
+        <p>正面圖中的重力 mg 從人車質心向下，正向力 N 和摩擦力從輪胎接觸點出發。綠色的地面合力 R 是 N 與摩擦力的向量和，計算全車所受合力時不可重複加上 R。各力箭頭共用比例尺，以重力箭頭長度為基準。接近直立時，重力箭頭稍微右移以免重疊。俯視圖的黃色箭頭只表示速度方向。</p>
+      </article>
+      <article>
+        <h2>如何讀取動畫？</h2>
+        <p>水平路面取 g = 10 m/s²，忽略風阻、輪胎寬度和車輪的陀螺效應。俯視圖依半徑縮放，車輛與道路寬度為示意。正常行駛演示一圈，靜止時顯示 10 秒。</p>
+        <p>自動模式依車速和半徑計算所需傾角。手動模式固定你選的姿態，綠色虛線延伸地面合力的作用線。若質心位在作用線的彎內側，車身有向內倒的趨勢，位在彎外側則有向外倒的趨勢。角度比較以 0.1° 為單位。這裡只示意瞬間受力，不模擬車身翻倒。手動調角不會改變車速、半徑或輪胎抓地力。</p>
+        <p>打滑時，兩圖同步顯示車輛向彎外偏離。正面圖的彎外在左側，車身和受力箭頭會一起左移。下方的白圈標示原定位置，紅箭頭表示徑向偏移量，與力的箭頭使用不同尺度。即使把車身調到所需傾角，摩擦力不足時仍無法沿指定圓周行駛。</p>
+        <p>播放時拖動車速滑桿，車輛會從當前位置接著行駛。時間軸可回看各段車速，倒回後再改速會改寫後續路程。按「重播」會以目前車速重新出發。每段都用等速近似，不計加減速時的縱向力。</p>
+        <p>打滑時假設動摩擦力 μₖmg 垂直於瞬時速度且朝彎內，轉彎半徑增至 v² / (μₖg)。若 μₖ = 0，車輛沿切線前進。偏離距離達指定半徑的 20% 或持續打滑走完原定四分之一圈的路程即結束。若中途減速至抓地範圍，動畫示意車輛漸回原路線，未模擬實際輪胎恢復抓地與轉向的過程。</p>
+        <p>延伸比較　<a href="../uniform-circular-motion/index.html">等速圓周運動中的平面與傾斜車道</a></p>
+      </article>
+    </details>
+  </main>
+</body>
+</html>
