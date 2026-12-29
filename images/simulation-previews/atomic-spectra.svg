@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" width="320" height="210">
+  <title>氫原子能階躍遷與光譜</title>
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="#344263"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <linearGradient id="prism" x2=".9" y2="1">
+      <stop stop-color="#c7eeff"/><stop offset=".56" stop-color="#4774ad" stop-opacity=".5"/><stop offset="1" stop-color="#85bdff"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="210" fill="#101729"/>
+  <rect width="320" height="210" fill="url(#dots)"/>
+  <g font-family="sans-serif" font-size="13" fill="#ddd9ff">
+    <text x="17" y="51">n = 3</text><text x="17" y="104">n = 2</text>
+    <path d="M55 46H134M55 99H134" stroke="#bcabff" stroke-width="2"/>
+    <path d="M86 46V91" stroke="#beadff" stroke-width="3"/>
+    <path d="M80 87h12l-6 12Z"/>
+    <circle cx="86" cy="46" r="13" opacity=".23"/>
+    <circle cx="86" cy="46" r="7" fill="#a48af9" stroke="#e5ddff"/>
+    <path d="M82 46h8" stroke="#201846" stroke-width="2"/>
+    <path d="M103 73q5-15 10 0t10 0 10 0 10 0 10 0 10 0h18" fill="none" stroke="#ff5166" stroke-width="2.5"/>
+  </g>
+  <path d="M159 117L210 22L225 18L276 109L261 117Z" fill="url(#prism)" stroke="#b6ddff"/>
+  <path d="M159 117L210 22L261 117Z" fill="url(#prism)" stroke="#d4edff" stroke-width="2"/>
+  <path d="M181 73L245 88L301 107" fill="none" stroke="#ff4c61" stroke-width="3"/>
+  <rect x="18" y="139" width="284" height="50" rx="6" fill="#030610" stroke="#394764"/>
+  <g id="lines" stroke-width="3">
+    <path d="M40 140v48" stroke="#b574ff"/><path d="M56 140v48" stroke="#597aff"/>
+    <path d="M93 140v48" stroke="#21dafa"/><path d="M214 140v48" stroke="#ff4052" stroke-width="5"/>
+  </g>
+  <use href="#lines" filter="url(#glow)"/>
+  <path d="M209 128h10l-5 7Z" fill="#ff6978"/>
+</svg>

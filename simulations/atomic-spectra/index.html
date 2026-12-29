@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>原子光譜實驗室 - 物鯉魚教學模擬</title>
+  <meta name="description" content="透過光路與氫原子能階圖，探索連續、發射、吸收光譜的成因，選擇初末能階找出對應的譜線。">
+  <link rel="icon" href="../../images/fish.png">
+  <link rel="stylesheet" href="lesson.css">
+  <script defer src="../blackbody-radiation/model.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="optics.js"></script>
+  <script defer src="lesson.js"></script>
+</head>
+<body data-mode="emission">
+  <svg class="symbols" aria-hidden="true"><defs>
+    <symbol id="atom" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="20" rx="19" ry="7.5" transform="rotate(30 20 20)"/>
+      <ellipse cx="20" cy="20" rx="19" ry="7.5" transform="rotate(-30 20 20)"/>
+      <ellipse cx="20" cy="20" rx="7.5" ry="19"/>
+      <circle cx="20" cy="20" r="2.6" fill="currentColor"/>
+    </symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4M12 17v-5m-2-2 2 2 2-2"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></symbol>
+    <symbol id="levels" viewBox="0 0 24 24"><path d="M3 5h18M3 12h7m5 0h6M3 19h18m-9-13v10m-3-3 3 3 3-3"/></symbol>
+  </defs></svg>
+  <nav>
+    <div class="wrap row">
+      <a href="../../physics-simulations.html#physics-5"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回模擬列表</a>
+      <span class="course">選修物理 5　／　原子結構與原子核</span>
+      <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>重設</button>
+      <button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>全螢幕</span></button>
+    </div>
+  </nav>
+  <main class="wrap">
+    <header class="row">
+      <div>
+        <h1><svg viewBox="0 0 40 40"><use href="#atom"/></svg>原子光譜實驗室</h1>
+        <p>切換光源，看看光譜中的亮線與暗線從哪裡來。</p>
+      </div>
+      <div class="modes" role="group" aria-label="光譜類型">
+        <button data-mode="continuous" aria-pressed="false"><i></i>連續光譜</button>
+        <button data-mode="emission" aria-pressed="true"><i></i>發射光譜</button>
+        <button data-mode="absorption" aria-pressed="false"><i></i>吸收光譜</button>
+      </div>
+    </header>
+    <noscript>請啟用 JavaScript 以操作模擬。</noscript>
+    <div class="workspace">
+      <section class="bench panel" aria-label="光路與觀測結果">
+        <div class="apparatus">
+          <div class="row bar">
+            <h2><svg viewBox="0 0 24 24"><path d="M2 12h7m-3 3 3-3-3-3m4 11 6-16 6 16z"/></svg>光路模擬</h2>
+            <button id="motion"><svg viewBox="0 0 24 24"><path id="motionIcon" d="M8 5v14m8-14v14"/></svg><span>暫停動畫</span></button>
+          </div>
+          <div id="optics" role="img"></div>
+          <div id="labels"></div>
+        </div>
+        <div class="observation">
+          <div class="row bar">
+            <h2><svg viewBox="0 0 24 24"><use href="#wave"/></svg>觀測光譜</h2>
+            <label id="soloLabel"><input id="solo" type="checkbox">只看所選譜線</label>
+          </div>
+          <div id="scale">
+            <div id="pointer"><b></b></div>
+            <div id="strip" role="group" aria-label="光譜線"></div>
+            <div id="ticks"></div>
+            <div id="regions"><span>紫外線</span><span>可見光</span><span>紅外線</span></div>
+          </div>
+          <div class="row axis"><span>不可見光以灰階示意</span><span>波長 λ（nm）· 分段刻度</span></div>
+          <div class="why"><svg viewBox="0 0 24 24"><use href="#bulb"/></svg><p id="explain"></p></div>
+        </div>
+      </section>
+      <section class="panel controls" id="quantum">
+        <div class="row bar">
+          <h2><svg viewBox="0 0 24 24"><use href="#levels"/></svg>氫原子能階</h2>
+          <span class="badge" id="direction"></span>
+        </div>
+        <div class="selectors">
+          <span id="initial-label">初能階</span>
+          <div id="initial" role="group" aria-labelledby="initial-label"></div>
+          <span id="final-label">末能階</span>
+          <div id="final" role="group" aria-labelledby="final-label"></div>
+        </div>
+        <div class="row diagram-title">
+          <span>能量（eV）· 間距為示意</span>
+          <button id="swap"><svg viewBox="0 0 24 24"><path d="M8 21V3L3 8m13-5v18l5-5"/></svg>交換初末能階</button>
+        </div>
+        <div id="diagram" role="img"></div>
+        <div class="results" aria-live="polite" aria-atomic="true">
+          <div class="row"><strong id="series"></strong><span id="color"></span></div>
+          <div class="numbers">
+            <div>光子波長 λ<strong id="wavelength"></strong></div>
+            <div>光子能量 |ΔE|<strong id="energy"></strong></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel controls" id="thermal" hidden>
+        <h2><svg viewBox="0 0 24 24"><use href="#bulb"/></svg>高溫光源</h2>
+        <label for="temperature" class="row">黑體溫度 <output id="kelvin"></output></label>
+        <input type="range" min="2500" max="10000" step="100" value="5500" id="temperature">
+        <div class="row axis"><span>2500 K</span><span>10000 K</span></div>
+        <div id="chart" role="img"></div>
+        <p id="peak"></p>
+        <p>升高溫度，峰值會往短波長移動。透過稜鏡仍可看到一整段連續的顏色。</p>
+        <a href="../blackbody-radiation/index.html">深入探索黑體輻射 →</a>
+      </section>
+    </div>
+    <details>
+      <summary>實驗指南與物理原理</summary>
+      <div class="notes">
+        <article>
+          <h3>為什麼只有某些波長？</h3>
+          <p>氫原子中，電子只能處在特定的能量狀態。n = 1 是能量最低的基態，n 越大，能量越接近游離所需的 0 eV。上方放大了高能階的間距，實際能量請看數值。</p>
+          <p class="formula">Eₙ ≈ −13.6 eV / n²<br>ΔE = E末 − E初　　|ΔE| = hc / λ</p>
+          <p>h 是普朗克常數，c 是真空光速。能階差的絕對值越大，光子能量越高，波長越短。試著比較 3 → 2 與 4 → 2，哪一條比較靠近紫光？</p>
+        </article>
+        <article>
+          <h3>試試看，讓亮線變暗線</h3>
+          <p>選「發射光譜」，點選紅色譜線，再按「交換初末能階」。光子傳遞能量的方向反過來，對應的波長仍相同。吸收後，原子可能往其他方向放光，因此沿原方向看到的光會變弱。</p>
+          <p>動畫會重複示範所選的躍遷。每輪都從初能階開始，電子移動的路徑與時間只用來表示能量的變化。按「暫停動畫」可同時停住光路與躍遷。</p>
+          <p>選 2 → 1 找紫外線，或 4 → 3 找紅外線。觀測光譜同時呈現 90 到 8000 nm 的波段。為了分辨靠得很近的譜線，波長尺採分段刻度，請讀取數值來比較波長差。上方光路圖只畫出可見光的分光情形。</p>
+        </article>
+        <article>
+          <h3>模型與讀值</h3>
+          <p>以氫原子前六個主能階為例，假設氣體中有足夠的原子位於各躍遷的初能階。可點選 15 條譜線中的任一條來查看躍遷，也可勾選只看一條。線寬、亮度和光路角度為示意，未計算各能階的粒子數與精細結構。</p>
+          <p>採用約化質量修正的波耳模型，列出真空波長。Hα 約為 656.5 nm，與常見的空氣波長 656.3 nm 略有不同。可對照 <a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2.htm">NIST 氫原子譜線表</a>。</p>
+        </article>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
