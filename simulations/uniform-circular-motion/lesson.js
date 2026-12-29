@@ -1,12 +1,12 @@
 (() => {
   'use strict';
 
-  const { state, duration, isFrictionless, WEIGHT, INNER, OUTER, KINETIC_RATIO } = PhysicsModel;
+  const { createPlayback, isFrictionless, WEIGHT, INNER, OUTER } = PhysicsModel;
+  const playback = createPlayback();
   const C = LessonColors;
   const TAU = 2 * Math.PI;
   const MAX_RADIUS = 80;
-  const SIDE_RADIUS = 40;
-  const ELEVATION_SIN = 0.52;
+  const ELEVATION_SIN = 0.65;
   const ELEVATION_COS = Math.sqrt(1 - ELEVATION_SIN ** 2);
   const ROAD = { face: '#354a60', edge: '#86a0b9', wall: '#1d3248', lane: '#b6c6d6' };
   const WHEELS = { across: [-0.067, 0.067], forward: [-0.085, 0.085], halfWidth: 0.012, halfLength: 0.03 };
@@ -54,15 +54,13 @@
     points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
   }
 
-  function drawTrack(a, s, project, oblique) {
+  function drawTrack(a, s, project) {
     const ctx = a.ctx;
     const rise = Math.tan(s.slope) * (OUTER - 1);
-    if (oblique) {
-      for (const [radius, height, start] of [[OUTER, rise, 0], [INNER, -rise, Math.PI]]) {
-        const top = orbit(radius, height, start, start + Math.PI);
-        const bottom = top.map(([x, y, z]) => [x, y, z - 0.055]).reverse();
-        polygon(ctx, top.concat(bottom).map(project), ROAD.wall, '#293f55');
-      }
+    for (const [radius, height, start] of [[OUTER, rise, 0], [INNER, -rise, Math.PI]]) {
+      const top = orbit(radius, height, start, start + Math.PI);
+      const bottom = top.map(([x, y, z]) => [x, y, z - 0.055]).reverse();
+      polygon(ctx, top.concat(bottom).map(project), ROAD.wall, '#293f55');
     }
     const outer = orbit(OUTER, rise).map(project);
     const inner = orbit(INNER, -rise).map(project);
@@ -132,8 +130,22 @@
     for (const face of faces) polygon(ctx, face.points.map(project), face.color, '#142536');
   }
 
-  function sideHeader(a) {
-    return Math.min(a.height * 0.15, 40);
+  function drawCarFront(ctx, project, toWorld) {
+    const point = (x, z) => project(toWorld([x, 0, z]));
+    const panel = (points, color) => polygon(ctx, points.map(([x, z]) => point(x, z)), color);
+    for (const x of WHEELS.across) {
+      const left = x - WHEELS.halfWidth;
+      const right = x + WHEELS.halfWidth;
+      panel([[left, 0], [right, 0], [right, 0.06], [left, 0.06]], '#060e18');
+    }
+    panel([[-0.085, 0.029], [-0.085, 0.083], [-0.065, 0.10], [-0.046, 0.15],
+      [0.046, 0.15], [0.065, 0.10], [0.085, 0.083], [0.085, 0.029]], '#ffca72');
+    panel([[-0.056, 0.098], [-0.04, 0.14], [0.04, 0.14], [0.056, 0.098]], '#527f9b');
+    panel([[-0.04, 0.035], [-0.046, 0.055], [0.046, 0.055], [0.04, 0.035]], '#233749');
+    for (const sign of [-1, 1]) {
+      panel([[0.044, 0.062], [0.075, 0.062], [0.075, 0.081], [0.037, 0.077]]
+        .map(([x, z]) => [sign * x, z]), '#fff8dd');
+    }
   }
 
   function tireContact(s, toWorld) {
@@ -143,11 +155,11 @@
   }
 
   function basis(a, s, toWorld, project, radial, sideView = false) {
-    let weightLength;
-    if (sideView) weightLength = Math.min(a.width * 0.24, a.height * 0.19);
-    else if (a.canvas.id === 'comparison-0') weightLength = Math.min(a.width * 0.25, a.height * 0.173);
-    else weightLength = Math.min(a.width * 0.21, a.height * 0.155);
-    const forceScale = weightLength / WEIGHT;
+    const weightLength = sideView ? Math.min(a.width * 0.27, a.height * 0.30)
+      : Math.min(a.width * 0.17, a.height * 0.175);
+    // Use the same scale for all forces, including at extreme speeds on steep banks.
+    const maxLength = sideView ? Math.min(a.width * 0.39, a.height * 0.46) : Math.min(a.width, a.height) * 0.34;
+    const forceScale = Math.min(weightLength / WEIGHT, maxLength / s.normal);
     const base = project(toWorld([0, 0, 0.103]));
     const zero = project([0, 0, 0]);
     const inward = project([-radial[0], -radial[1], 0]);
@@ -165,9 +177,8 @@
     const length = Math.hypot(dx, dy);
     if (length < (component ? 2 : 0.5)) return;
     const main = a.canvas.id === 'scene';
-    const oblique = a.canvas.id === 'comparison-0';
-    const width = component ? (main ? 4 : 3) : (main ? 8.5 : oblique ? 6.5 : 5);
-    const maxHead = component ? (main ? 14 : 11) : (main ? 27 : oblique ? 20 : 16);
+    const width = component ? 3 : main ? 7 : 5;
+    const maxHead = component ? 11 : main ? 21 : 16;
     const head = Math.min(maxHead, length * 0.65);
     const ux = dx / length;
     const uy = dy / length;
@@ -201,7 +212,7 @@
     const symbolWidth = c.measureText(text).width;
     const labelWidth = symbolWidth + subWidth;
     const labelX = Math.max(4, Math.min(a.width - labelWidth - 4, x - labelWidth / 2));
-    const bottom = a.canvas.id === 'comparison-1' ? a.height - 39 : a.height - 7;
+    const bottom = a.height - 7;
     const labelY = Math.max(actualSize + 2, Math.min(bottom - subOffset, y));
     c.strokeText(text, labelX, labelY);
     c.fillText(text, labelX, labelY);
@@ -221,29 +232,23 @@
   }
 
   function drawComponents(a, s, vectors) {
-    const components = [];
-    const main = a.canvas.id === 'scene';
-    for (const { force, base, r, z } of vectors) {
-      const rLength = Math.hypot(...r);
-      const zLength = Math.hypot(...z);
-      if (rLength < 2 || zLength < 2) continue;
-
+    for (const { force, base: [x, y], r: [dx], z: [, dy] } of vectors) {
+      if (Math.abs(dx) < 2 || Math.abs(dy) < 2) continue;
       const symbol = forceSymbol(s, force);
       const color = labels[force.id].color;
-      const aboveRadial = z[1] > 0;
-      const besideVertical = r[0] < 0 ? 1 : -1;
-      components.push(
-        { base, direction: r, length: rLength, color, symbol, subscript: 'r',
-          x: base[0] + r[0], y: base[1] + r[1] + (aboveRadial ? -10 : main ? 25 : 19) },
-        { base, direction: z, length: zLength, color, symbol, subscript: 'z',
-          x: base[0] + z[0] + besideVertical * (main ? 28 : 22), y: base[1] + z[1] + 5 }
-      );
-    }
-    // Draw longer arrows first so shorter components on the same axis keep their arrowheads.
-    components.sort((a, b) => b.length - a.length);
-    for (const { base, direction, color } of components) forceArrow(a, ...base, ...direction, color, true);
-    for (const { symbol, subscript, x, y, color, length } of components) {
-      if (length >= (main ? 10 : 6)) forceText(a, symbol, x, y, color, subscript);
+      const normal = force.id === 'normal';
+      // Connect the projected tips to the force, keeping short arrows free of extra text.
+      a.line(x + dx, y, x + dx, y + dy, color, 1, [2, 5]);
+      a.line(x, y + dy, x + dx, y + dy, color, 1, [2, 5]);
+      forceArrow(a, x, y, dx, 0, color, true);
+      forceArrow(a, x, y, 0, dy, color, true);
+      if (normal || Math.abs(dx) > 42) {
+        const offset = normal ? -22 : Math.sign(dx) * 16;
+        forceText(a, symbol, x + dx + offset, y + (normal ? -8 : dy > 0 ? -9 : 23), color, 'r');
+      }
+      if (normal || Math.abs(dy) > 24) {
+        forceText(a, symbol, x - Math.sign(dx) * 28, y + dy + 5, color, 'z');
+      }
     }
   }
 
@@ -259,9 +264,8 @@
   function forcePan(a, s, axes) {
     // Leave room for both component tips even while the decomposition display is off.
     const vectors = forceVectors(s, axes);
-    const drawableHeight = a.canvas.id === 'comparison-1' ? a.height - 31 : a.height;
-    return [a.width, drawableHeight].map((edge, i) => {
-      const margin = Math.min(8, edge * 0.02);
+    return [a.width, a.height].map((edge, i) => {
+      const margin = Math.min(34, edge * 0.105);
       const points = vectors.flatMap(({ base, r, z, resultant }) =>
         [base[i], base[i] + r[i], base[i] + z[i], base[i] + resultant[i]]);
       const low = Math.min(...points);
@@ -280,7 +284,7 @@
     for (const { force, base, resultant } of vectors) {
       forceArrow(a, ...base, ...resultant, labels[force.id].color);
     }
-    if (a.p.components) drawComponents(a, s, vectors);
+    if (a.p.components && a.canvas.id === 'scene') drawComponents(a, s, vectors);
     for (const { force, base, resultant: [dx, dy] } of vectors) {
       if (Math.hypot(dx, dy) >= (a.canvas.id === 'scene' ? 10 : 5)) {
         vectorLabel(a, forceSymbol(s, force), base[0] + dx, base[1] + dy, labels[force.id].color, dx, dy);
@@ -289,82 +293,54 @@
     markForceOrigins(a, s, axes);
   }
 
-  function drawTopForces(a, s, axes) {
-    const visible = forceVectors(s, axes).filter(({ force }) => Math.abs(force.radial) > 1e-8);
-    const parallel = visible.length === 2 && s.friction > 0;
-    for (const { force, base, r: [dx, dy] } of visible) {
-      const color = labels[force.id].color;
-      const symbol = a.p.components && force.id === 'normal' ? 'Nᵣ' : forceSymbol(s, force);
-      const length = Math.hypot(dx, dy);
-      forceArrow(a, ...base, dx, dy, color);
-      if (length < (force.id === 'friction' ? 0.5 : 5)) continue;
-
-      const x = base[0] + dx;
-      const y = base[1] + dy;
-      if (parallel) {
-        const offset = (a.width < 210 ? 12 : 17) * (force.id === 'normal' ? 1 : -1);
-        forceText(a, symbol, x - dy / length * offset, y + dx / length * offset + 5, color);
-      } else {
-        vectorLabel(a, symbol, x, y, color, dx, dy);
-      }
-    }
-    markForceOrigins(a, s, axes);
-  }
-
-  function drawOrbit(a, s, oblique) {
-    const radiusRatio = a.p.radius / MAX_RADIUS;
-    const fullScale = Math.min(a.width * 0.40, Math.max(12, a.height - (oblique ? 24 : 52)) * (oblique ? 0.58 : 0.42));
-    const scale = fullScale * radiusRatio;
+  function drawOrbit(a, s) {
+    // Compress the range of radii so even the smallest track is easy to see.
+    const fullScale = Math.min(a.width * 0.385, a.height * 0.47);
+    const scale = fullScale * (0.70 + 0.30 * a.p.radius / MAX_RADIUS);
     const cx = a.width * 0.5;
-    const cy = oblique ? a.height * 0.54 : (a.height - 40) / 2;
+    const cy = a.height * 0.51 + scale * (OUTER - 1) * Math.tan(s.slope) * ELEVATION_COS;
     let pan = [0, 0];
     const project = ([x, y, z]) => [cx + pan[0] + scale * x,
-      cy + pan[1] + scale * (oblique ? ELEVATION_SIN * y - ELEVATION_COS * z : y)];
+      cy + pan[1] + scale * (ELEVATION_SIN * y - ELEVATION_COS * z)];
     const radial = [Math.cos(s.angle), Math.sin(s.angle)];
-    const toWorld = carPoints(s.angle, s.slope, s.radiusRatio, 0.68 / radiusRatio);
+    const toWorld = carPoints(s.angle, s.slope, s.radiusRatio, 0.96 * fullScale / scale);
     const roadSlope = Math.tan(s.slope);
     pan = forcePan(a, s, basis(a, s, toWorld, project, radial));
     const contact = project(toWorld([0, 0, 0]));
     const [centerX, centerY] = project([0, 0, (s.radiusRatio - 1) * roadSlope]);
 
-    drawTrack(a, s, project, oblique);
+    drawTrack(a, s, project);
     if (s.trail.length > 1) {
       const ctx = a.ctx;
       ctx.beginPath();
-      trace(ctx, s.trail.map(([radius, angle]) => project([
-        radius * Math.cos(angle), radius * Math.sin(angle), (radius - 1) * roadSlope
-      ])));
+      s.trail.forEach(([radius, angle, newSkid], i) => {
+        const point = project([radius * Math.cos(angle), radius * Math.sin(angle), (radius - 1) * roadSlope]);
+        if (!i || newSkid) ctx.moveTo(...point);
+        else ctx.lineTo(...point);
+      });
       ctx.strokeStyle = C.green;
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
-    a.line(centerX, centerY, ...contact, C.ink, 1.4, [5, 5]);
+    a.line(centerX, centerY, ...contact, '#edf5ff', 1.8, [6, 5]);
     a.dot(centerX, centerY, 4, C.ink);
-    const centerLabelAtLeft = contact[0] >= centerX;
-    a.text('圓心', centerX + (centerLabelAtLeft ? -7 : 7), centerY - 8, C.ink,
-      a.width < 210 ? 12 : 15, centerLabelAtLeft ? 'right' : 'left');
+    a.text('圓心', centerX, centerY + (contact[1] < centerY ? 24 : -12), C.ink,
+      a.width < 360 ? 14 : 17, 'center');
     const displayedRadius = s.radius.toFixed(s.radius === a.p.radius ? 0 : 1);
-    a.text('r = ' + displayedRadius + ' m', 8, 19, C.ink, a.width < 210 ? 12 : 14);
+    setReadout(a, 'orbitRadius', 'r = ' + displayedRadius + ' m');
 
-    drawCar(a.ctx, project, toWorld, ([, y, z]) => oblique ? ELEVATION_COS * y + ELEVATION_SIN * z : z);
-    const axes = basis(a, s, toWorld, project, radial);
-    if (oblique) drawElevationForces(a, s, axes);
-    else {
-      drawTopForces(a, s, axes);
-      drawVerticalKey(a, s);
-    }
+    drawCar(a.ctx, project, toWorld, ([, y, z]) => ELEVATION_COS * y + ELEVATION_SIN * z);
+    drawElevationForces(a, s, basis(a, s, toWorld, project, radial));
   }
 
   function drawSide(a, s) {
-    const radiusRatio = a.p.radius / SIDE_RADIUS;
-    const header = sideHeader(a);
-    const plotHeight = a.height - header;
-    const scale = Math.min(a.width * 0.87, plotHeight * 0.73) * radiusRatio;
-    const cx = a.width * 0.56;
-    const cy = header + plotHeight * (0.67 - 0.10 * a.p.radius / MAX_RADIUS);
+    const scale = Math.min(a.width * 1.65, a.height * 1.95);
+    const carScale = Math.min(a.width * 1.16, a.height * 1.32) / scale;
+    const cx = a.width * 0.52;
+    const cy = a.height * 0.61;
     let pan = [0, 0];
     const project = ([x, , z]) => [cx + pan[0] + (x - 1) * scale, cy + pan[1] - z * scale];
-    const toWorld = carPoints(0, s.slope, s.radiusRatio, 1 / radiusRatio);
+    const toWorld = carPoints(0, s.slope, s.radiusRatio, carScale);
     pan = forcePan(a, s, basis(a, s, toWorld, project, [1, 0], true));
     const rise = (OUTER - 1) * Math.tan(s.slope);
     const road = [[INNER, 0, -rise], [OUTER, 0, rise], [OUTER, 0, rise - 0.06], [INNER, 0, -rise - 0.06]];
@@ -379,30 +355,16 @@
     const axes = basis(a, s, toWorld, project, [1, 0], true);
     const [x, y] = axes.base;
     a.line(9, y, a.width - 9, y, '#7890a7', 1, [5, 5]);
-    a.line(x, header + 3, x, a.height - 20, '#7890a7', 1, [5, 5]);
-    a.text('← 圓心', 12, y - 12, C.ink, a.width < 420 ? 17 : 23);
-    a.text('鉛直 ↑', a.width - 12, 27, C.ink, a.width < 420 ? 17 : 23, 'right');
-    a.text('θ = ' + (s.slope * 180 / Math.PI).toFixed(0) + '°', a.width - 12, a.height - 14, C.ink, a.width < 420 ? 17 : 23, 'right');
-    drawCar(a.ctx, project, toWorld, ([, forward]) => forward);
+    a.line(x, 10, x, a.height - 10, '#7890a7', 1, [5, 5]);
+    a.text('← 圓心', 12, 24, C.ink, a.width < 420 ? 16 : 19);
+    setReadout(a, 'sideAngle', 'θ = ' + (s.slope * 180 / Math.PI).toFixed(0) + '°');
+    drawCarFront(a.ctx, project, toWorld);
     drawElevationForces(a, s, axes);
-  }
-
-  function drawVerticalKey(a, s) {
-    const vertical = s.forces.filter(force => force.vertical !== 0);
-    const gap = a.width / vertical.length;
-    const size = a.width < 210 ? 12 : 15;
-    vertical.forEach((force, index) => {
-      const { color } = labels[force.id];
-      const symbol = forceSymbol(s, force);
-      const sign = force.vertical < 0 ? '⊗' : '⊙';
-      a.text(symbol + ' ' + sign, gap * (index + 0.5), a.height - 28, color, size, 'center');
-    });
-    a.text('⊙ 向上　⊗ 向下', a.width / 2, a.height - 9, C.ink, size, 'center');
   }
 
   function setReadout(a, key, text) {
     const output = a.$(key + 'Value');
-    if (output.textContent !== text) output.textContent = text;
+    if (output && output.textContent !== text) output.textContent = text;
   }
 
   function drawMain(a, s) {
@@ -417,9 +379,14 @@
     frictionKey.hidden = !s.friction;
     const frictionLegend = s.sliding ? '動摩擦力 fₖ' : '靜摩擦力 fₛ';
     if (frictionKey.textContent !== frictionLegend) frictionKey.textContent = frictionLegend;
-    slideKey.hidden = !s.trail.length;
+    slideKey.hidden = !s.sliding && !s.trail.length;
     if (a.p.road === 'smooth') {
       setReadout(a, 'velocity', s.designSpeed.toFixed(2) + ' m/s');
+    } else {
+      // Scrubbing back across a speed change also restores the slider position.
+      const slider = a.$('velocity');
+      if (slider.valueAsNumber !== s.setSpeed) slider.value = s.setSpeed;
+      setReadout(a, 'velocity', s.setSpeed.toFixed(1) + ' m/s');
     }
     if (isFrictionless(a.p.road)) setReadout(a, 'coefficient', '0.00');
     if (a.p.road === 'flat') setReadout(a, 'bank', '0 °');
@@ -428,52 +395,47 @@
   window.lesson = new Classroom({
     title: '車輛過彎側視圖',
     defaults: { road: 'flat', radius: 40, velocity: 14, bank: 18, coefficient: 0.55, components: false, speed: 1 },
+    controlsHelp: '播放中可直接調整車速。',
     controls: [
       { key: 'road', label: '路面情境', type: 'select', options: modes },
       { key: 'radius', label: '初始轉彎半徑 r', min: 20, max: MAX_RADIUS, step: 5, unit: 'm' },
       { key: 'bank', label: '路面傾角 θ', min: 5, max: 35, step: 1, unit: '°', disabled: p => p.road === 'flat' },
-      { key: 'velocity', label: '初始車速 v', min: 3, max: 30, step: 0.5, digits: 1, unit: 'm/s', disabled: p => p.road === 'smooth' },
+      { key: 'velocity', label: '切線速率 v', min: 3, max: 30, step: 0.5, digits: 1, unit: 'm/s', live: true, disabled: p => p.road === 'smooth' },
       { key: 'coefficient', label: '靜摩擦係數 μₛ', min: 0, max: 1, step: 0.05, disabled: p => isFrictionless(p.road) },
       { key: 'components', label: '力的分解', type: 'check', display: true }
     ],
     normalize(p, changedKey) {
       if (changedKey === 'road') window.lesson.presetIndex = modes.findIndex(([value]) => value === p.road);
+      if (changedKey === 'velocity') window.lesson.time = playback.changeSpeed(p, window.lesson.time);
     },
-    state,
-    duration,
+    onReset: playback.reset,
+    state: playback.state,
+    duration: playback.duration,
     step: 0.1,
     views: [{ label: '側視圖', draw: drawMain }],
     comparisonLayout: 'paired',
-    comparisonTitle: '同步立體圖與俯視圖',
-    comparisonViews: [
-      { label: '立體圖', draw: (a, s) => drawOrbit(a, s, true) },
-      { label: '俯視圖', draw: (a, s) => drawOrbit(a, s, false) }
-    ],
+    comparisonTitle: '立體圖',
+    comparisonViews: [{ label: '立體圖', draw: drawOrbit }],
     metrics: (p, s) => [
       ['車速', s.speed.toFixed(2), 'm/s'],
-      [s.sliding ? '徑向加速度（向內為正）' : '向心加速度', s.acceleration.toFixed(2), 'm/s²'],
+      [s.sliding ? '徑向加速度' : '向心加速度', s.acceleration.toFixed(2), 'm/s²'],
       ['正向力', (s.normal / 1000).toFixed(2), 'kN'],
-      [isFrictionless(p.road) ? '摩擦力' : s.sliding ? '動摩擦力大小' : '靜摩擦力大小', (Math.abs(s.friction) / 1000).toFixed(2), 'kN']
+      [isFrictionless(p.road) ? '摩擦力' : s.sliding ? '動摩擦力' : '靜摩擦力', (Math.abs(s.friction) / 1000).toFixed(2), 'kN']
     ],
     note(p, s) {
-      if (p.road === 'smooth') return '車速鎖定於無摩擦設計速率，正向力的水平分量提供向心力。';
-      const limit = '靜摩擦上限 ' + (s.frictionLimit / 1000).toFixed(2) + ' kN';
+      if (s.atEdge) return '車輛已滑到' + (s.slideDirection > 0 ? '外' : '內') + '側路緣。';
+      if (s.regainedGrip) return '車輪恢復抓地，車輛沿新的半徑做等速圓周運動。';
       if (s.sliding) {
-        const side = s.slideDirection > 0 ? '外側' : '內側';
-        if (s.atEdge) return '車輛已滑到' + side + '路緣。青綠線是側滑軌跡。';
-        if (p.road === 'smooth-free') {
-          return '無摩擦力。車輛向' + side + '側滑，無摩擦設計速率為 ' + s.designSpeed.toFixed(2) + ' m/s。';
-        }
-        const demand = (s.initialRequired / 1000).toFixed(2);
-        const maximum = (s.initialLimit / 1000).toFixed(2);
-        return '初始所需靜摩擦力 ' + demand + ' kN，高於上限 ' + maximum +
-          ' kN。車輛向' + side + '側滑，模型取 μₖ = ' + KINETIC_RATIO + ' μₛ。';
+        const direction = s.slideDirection > 0 ? '向外滑' : '向內滑';
+        if (s.adjustedDuringSlide) return '調速後仍有側向速度，車輛正' + direction + '。';
+        if (isFrictionless(p.road)) return '設計速率為 ' + s.designSpeed.toFixed(2) + ' m/s，車輛正' + direction + '。';
+        return '起初所需的靜摩擦力 ' + (s.initialRequired / 1000).toFixed(2) +
+          ' kN 超過上限 ' + (s.initialLimit / 1000).toFixed(2) + ' kN，車輛正' + direction + '。';
       }
-      if (p.road === 'smooth-free') return '初始車速等於設計速率，車輛沿原圓周行駛。';
-      if (s.regainedGrip) return '側滑停止，車輛在新的半徑上做等速圓周運動。青綠線保留先前的側滑軌跡。';
-      if (p.road === 'flat') return '靜摩擦力朝圓心。' + limit + '。';
-      const direction = s.friction > 0 ? '靜摩擦力沿坡向內下方' : s.friction < 0 ? '靜摩擦力沿坡向外上方' : '靜摩擦力為零';
-      return direction + '。無摩擦設計速率 ' + s.designSpeed.toFixed(2) + ' m/s。' + limit + '。';
+      if (p.road === 'flat') return '靜摩擦力指向圓心，提供向心力。靜摩擦力上限為 ' + (s.frictionLimit / 1000).toFixed(2) + ' kN。';
+      if (!s.friction) return '車速等於設計速率，正向力的水平分量提供向心力。';
+      const direction = s.friction > 0 ? '向內下方' : '向外上方';
+      return '車速' + (s.friction > 0 ? '高於' : '低於') + '設計速率 ' + s.designSpeed.toFixed(2) + ' m/s，靜摩擦力沿坡' + direction + '。';
     },
     presets: [
       { label: '粗糙平面', values: {}, question: '正向力和重力平衡後，哪個力使車子的速度改變方向？', answer: '靜摩擦力水平朝向圓心，提供向心力。' },
@@ -487,8 +449,27 @@
   const viewTools = document.getElementById('view-tools');
   document.querySelector('.lesson-paired-views').before(viewTools);
   viewTools.hidden = false;
-  document.querySelector('.paired-primary .canvas-box').append(scenario);
+  for (const [selector, key] of [['.paired-primary', 'sideAngle'], ['.lesson-comparisons', 'orbitRadius']]) {
+    const value = document.createElement('span');
+    value.id = key + 'Value';
+    document.querySelector(selector + ' > h2').append(value);
+  }
   viewTools.insertBefore(document.getElementById('components').closest('.lesson-control'), document.getElementById('force-key'));
+
+  const presets = document.querySelector('.lesson-presets');
+  const examples = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '示範情境與提問';
+  presets.before(examples);
+  presets.querySelector('h3').remove();
+  examples.append(summary, presets, document.querySelector('.question-box'));
+  examples.before(document.getElementById('defaults'));
+  window.lesson.render();
+
+  // The shared preset buttons sync input values after resetting the scene.
+  for (const button of document.querySelectorAll('[data-preset], #defaults')) {
+    button.addEventListener('click', () => window.lesson.render());
+  }
 
   const toolbar = document.querySelector('.lesson-toolbar');
   const controls = document.getElementById('controls');
@@ -497,7 +478,12 @@
   }).observe(toolbar);
 
   const toggleControls = document.getElementById('controlToggle');
-  const dockedControls = matchMedia('(min-width: 720px)');
+  document.getElementById('presentation').addEventListener('click', () => {
+    if (matchMedia('(max-width: 959px)').matches && controls.hidden !== document.body.classList.contains('is-presenting')) {
+      toggleControls.click();
+    }
+  });
+  const dockedControls = matchMedia('(min-width: 900px)');
   let controlsWereHidden;
 
   function showFullscreenControls() {

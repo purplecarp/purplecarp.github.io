@@ -1,10 +1,81 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { state, duration, isFrictionless, INNER, OUTER, KINETIC_RATIO } = require('../simulations/uniform-circular-motion/model.js');
+const { state, duration, createPlayback, isFrictionless, INNER, OUTER, KINETIC_RATIO } = require('../simulations/uniform-circular-motion/model.js');
 
 const base = { road: 'flat', radius: 40, velocity: 14, bank: 18, coefficient: 0.55 };
 const near = (actual, expected, eps = 1e-7) =>
   assert.ok(Math.abs(actual - expected) < eps, `${actual} != ${expected}`);
+
+test('changing speed mid-lap keeps the current position and finishes the same lap', () => {
+  for (const road of ['flat', 'rough']) {
+    const p = { ...base, road, velocity: 8 };
+    const playback = createPlayback();
+    const before = playback.state(p, 20);
+    const history = playback.state(p, 10);
+    p.velocity = 14;
+    assert.ok(duration(p) < 20);
+    assert.equal(playback.changeSpeed(p, 20), 20);
+    near(playback.state(p, 20).angle, before.angle);
+    near(playback.state(p, 21).angle, before.angle + 14 / p.radius);
+    assert.deepEqual(playback.state(p, 10), history);
+    const end = playback.duration(p);
+    assert.ok(end > 21);
+    near(playback.state(p, end).angle, history.angle - 10 * 8 / p.radius + 2 * Math.PI);
+    playback.reset();
+    near(playback.duration(p), duration(p));
+  }
+});
+
+test('live speed changes preserve drift, trail and earlier samples during a skid', () => {
+  for (const road of ['flat', 'smooth-free', 'rough']) {
+    const p = { ...base, road, velocity: 24, coefficient: 0.25 };
+    const playback = createPlayback();
+    const history = playback.state(p, 0.17);
+    const before = playback.state(p, 0.4);
+    assert.ok(before.sliding && before.radialSpeed > 0);
+    p.velocity = 7;
+    playback.changeSpeed(p, 0.4);
+    const after = playback.state(p, 0.4);
+    near(after.tangentSpeed, 7);
+    for (const key of ['angle', 'radius', 'radialSpeed']) near(after[key], before[key]);
+    assert.deepEqual(after.trail, before.trail);
+    assert.ok(playback.state(p, 0.41).radius > before.radius);
+    assert.equal(playback.state(p, 0.17).angle, history.angle);
+    p.velocity = 10;
+    playback.changeSpeed(p, 0.2);
+    near(playback.state(p, 0.2).tangentSpeed, 10);
+    assert.equal(playback.state(p, 0.4).setSpeed, 10);
+  }
+});
+
+test('increasing speed late in a turn starts a new skid without jumping to the edge', () => {
+  const p = { ...base };
+  const playback = createPlayback();
+  const before = playback.state(p, 12);
+  p.velocity = 30;
+  playback.changeSpeed(p, 12);
+  const after = playback.state(p, 12);
+  near(after.angle, before.angle);
+  assert.ok(after.sliding && !after.atEdge && playback.duration(p) > 12);
+  assert.ok(playback.state(p, playback.duration(p)).atEdge);
+});
+
+test('a second skid leaves the intervening circular arc unmarked', () => {
+  const p = { ...base, coefficient: 0.49 };
+  const playback = createPlayback();
+  const time = playback.duration(p) - 2;
+  const before = playback.state(p, time);
+  assert.ok(before.regainedGrip);
+  p.velocity = 24;
+  playback.changeSpeed(p, time);
+  const after = playback.state(p, time + 0.1);
+  assert.ok(after.sliding);
+  assert.deepEqual(after.trail.slice(0, before.trail.length), before.trail);
+  const [radius, angle, newSkid] = after.trail[before.trail.length];
+  assert.ok(newSkid);
+  near(radius, before.radiusRatio);
+  near(angle, before.angle);
+});
 
 test('flat road holds at the static limit and begins sliding immediately above it', () => {
   const boundary = state({ ...base, coefficient: 0.5 }, 0);
