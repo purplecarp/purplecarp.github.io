@@ -1,0 +1,141 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root {
+  color-scheme: light;
+  --bg: #edf3f8; --sheet: #fff; --field: #f7fbff; --line: #cbdce9;
+  --ink: #18334f; --muted: #49657f; --grid: #b7ccde;
+  --blue: #115da9; --green: #007661; --contrast: white; --pale: #e1f0ff;
+  --pad: clamp(10px, 1.5vw, 26px);
+  --plot-left: 54px; --plot-right: 32px;
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #0b1422; --sheet: #142237; --field: #101e31; --line: #314661;
+  --ink: #e6effc; --muted: #b1c7df; --grid: #415977;
+  --blue: #85beff; --green: #5de2c3; --contrast: #092440; --pale: #203b59;
+}
+body {
+  margin: 0; height: 100vh; height: 100dvh; min-height: 560px;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex; flex-direction: column;
+  color: var(--ink); background: var(--bg);
+  font: 17px/1.4 system-ui, "Microsoft JhengHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, figure, p, dd { margin: 0 }
+h1, h2 { font-size: clamp(21px, 2vw, 30px) }
+header, .brand, .tools, .switches, label, .buttons, .slider, .dialog-head, figcaption, #ticks {
+  display: flex; align-items: center; gap: 8px;
+}
+header, .dialog-head, figcaption, #ticks { justify-content: space-between }
+header { background: var(--sheet); border-bottom: 1px solid var(--line); padding: 6px var(--pad) }
+.brand { color: inherit; text-decoration: none }
+.switches { gap: 20px }
+button, select, input, label { cursor: pointer; font: inherit; color: inherit; accent-color: var(--blue) }
+button, select, label:has(input), input[type="range"] { min-height: 48px; touch-action: manipulation }
+button, select {
+  min-width: 48px; padding: 5px 12px; background: var(--sheet); border: 1px solid var(--line);
+  border-radius: 9px; font-weight: 600; white-space: nowrap;
+}
+button:hover, button[aria-pressed="true"], #full { background: var(--pale); color: var(--blue) }
+button:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px }
+input { margin: 0 }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: currentColor }
+input[type="range"] { width: 100%; min-width: 0; display: block; touch-action: pan-y }
+main {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  margin: 10px var(--pad); background: var(--sheet); border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.transport, .views { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+.transport { align-items: center; border-bottom: 1px solid var(--line) }
+.buttons { padding: 0 var(--pad); flex-wrap: wrap }
+#play { background: var(--blue); color: var(--contrast); min-width: 96px }
+.timeline { padding: 0 var(--plot-right) 4px var(--plot-left) }
+#scrub { margin-inline: -8px; width: calc(100% + 16px) }
+#ticks { margin: -5px -24px 0; gap: 0 }
+#ticks button { color: var(--muted); font-size: 16px; padding: 0; border-color: transparent }
+#ticks button[aria-pressed="true"] { color: var(--blue); border-color: currentColor }
+.views { flex: 1; min-height: 0 }
+figure { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0 }
+figure + figure { border-left: 1px solid var(--line) }
+figcaption { padding: 8px var(--pad); font-size: clamp(18px, 1.5vw, 24px); font-weight: 650 }
+small { font-size: 15px; color: var(--muted); font-weight: 450 }
+canvas { width: 100%; height: 100%; min-height: 0; min-width: 0; display: block; background: var(--field) }
+#plot { touch-action: pan-y; cursor: crosshair }
+#status, .stats { display: grid; align-items: center; min-height: 84px; border-top: 1px solid var(--line) }
+#status { padding: 6px var(--pad); font-size: clamp(17px, 1.5vw, 22px) }
+.stats { grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 16px }
+.stats div + div { border-left: 1px solid var(--line) }
+strong { display: block; font-size: clamp(20px, 2vw, 32px); white-space: nowrap }
+.position, #x0Value { color: var(--blue) }
+.velocity, #vValue, #v { color: var(--green); accent-color: var(--green) }
+#settings {
+  display: grid; grid-template-columns: 1fr 1fr auto; gap: 3vw; align-items: center;
+  padding: 10px var(--pad); border-top: 1px solid var(--line);
+}
+.parameter { min-width: 0 }
+.parameter label { font-size: 18px; font-weight: 600; margin-bottom: 4px }
+output { margin-left: auto }
+.slider button { font-size: 22px; padding: 0 }
+dialog {
+  width: min(600px, 94vw); border: 1px solid var(--line); border-radius: 15px;
+  color: var(--ink); background: var(--sheet); padding: 18px;
+}
+dialog::backdrop { background: #020811ad }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center }
+dd { color: var(--blue); font: 25px/1.5 Georgia, serif }
+dialog p { color: var(--muted) }
+#notice { position: fixed; top: 65px; right: 10px; max-width: 90vw; padding: 12px; background: var(--pale); border: 1px solid var(--blue); border-radius: 10px }
+
+@media (max-width: 1080px) {
+  body { font-size: 16px }
+  .buttons, .tools, label { gap: 5px }
+  button, select { padding-inline: 8px }
+  #play { min-width: 82px }
+}
+@media (max-width: 900px) {
+  .brand img { display: none }
+  .switches { gap: 10px }
+  .transport { grid-template-columns: auto 1fr }
+  .timeline { padding-inline: 28px }
+  .parameter label { font-size: 16px }
+}
+@media (orientation: portrait), (max-width: 760px) {
+  body { min-height: 860px }
+  .views { grid-template-columns: 100%; grid-template-rows: 1fr 1.2fr }
+  figure + figure { border: none; border-top: 1px solid var(--line) }
+  #status { min-height: 46px }
+  .stats { min-height: 66px }
+  figcaption { padding-block: 5px }
+}
+@media (max-width: 760px) {
+  :root { --plot-left: 42px; --plot-right: 28px }
+  body { min-height: 0; height: auto; font-size: 15px }
+  header { flex-wrap: wrap; gap: 0; padding: 4px 8px }
+  .switches { order: 3; flex-basis: 100%; justify-content: center; gap: 24px }
+  .tools { gap: 3px }
+  .tools button, .buttons button, select { font-size: 14px; padding-inline: 5px }
+  main { margin: 6px; flex: none }
+  .transport { grid-template-columns: 100%; padding-top: 6px }
+  .buttons { padding: 0 5px; justify-content: space-evenly; gap: 4px }
+  #play { min-width: 66px }
+  .timeline { padding-inline: var(--plot-left) var(--plot-right) }
+  .views { flex: none; grid-template-rows: 300px 350px }
+  .stats, small { font-size: 14px }
+  strong { font-size: clamp(15px, 4.7vw, 21px) }
+  #settings { grid-template-columns: 1fr; gap: 12px }
+  dl { grid-template-columns: 1fr; gap: 4px }
+}
+@media (max-width: 375px) {
+  header { justify-content: center }
+  .brand { flex-basis: 100%; justify-content: center }
+  .buttons { gap: 2px; padding: 0 2px }
+  .buttons button, .buttons select { padding-inline: 2px }
+  .buttons label { gap: 2px; font-size: 14px }
+  .buttons input { width: 17px; height: 17px }
+  #play { min-width: 56px }
+  figcaption small { font-size: 13px }
+  #ticks button { font-size: 14px }
+}

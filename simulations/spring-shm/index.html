@@ -1,3 +1,100 @@
-﻿<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>彈簧與圓周運動 - 物鯉魚教學模擬</title><link rel="icon" href="../../images/fish.png"><link rel="stylesheet" href="../../css/simulations.css"><link rel="stylesheet" href="../../css/classroom.css"><script defer src="../../js/classroom.js"></script><script defer src="model.js"></script><script defer src="lesson.js"></script></head>
-<body class="classroom"><nav class="lesson-nav" aria-label="網站導覽"><a class="lesson-brand" href="../../index.html"><img src="../../images/fish.png" alt="">物鯉魚教學模擬</a><a href="../../physics-simulations.html">← 返回模擬列表</a></nav><main><header class="lesson-heading"><h1>彈簧與圓周運動</h1><p>圓周運動的水平投影，就是簡諧運動。</p></header><div id="lesson"></div><noscript>請啟用 JavaScript 以操作模擬。</noscript>
-<details class="lesson-panel lesson-notes"><summary>詳細說明與物理原理</summary><article><h2>由同一相位描述兩種運動</h2><p class="formula">ω = √(k/m)　　T = 2π/ω<br>x = A cos(ωt)<br>vₓ = −Aω sin(ωt)　　aₓ = −ω²x　　F = −kx</p><p>初始時刻由右端最大位移靜止釋放。圓上質點的水平位置、速度與加速度，分別等於木塊的位移、速度與加速度。對應的同種向量使用同一繪圖比例。</p></article><article><h2>模型與顯示比例</h2><p>彈簧遵守虎克定律、無摩擦、無阻尼。圓周運動為對照模型；不表示木塊真的沿圓形軌道運動。</p><p>軌跡從起點每 0.05 s 取樣，逐時產生並保留已生成的軌跡點。同一視窗大小下使用固定長度比例；振幅越大，參考圓半徑與木塊往返範圍也越大。力與加速度箭頭各自使用固定比例，長度隨 F = −kx、aₓ = −kx/m 改變；同一位移下，質量只影響加速度，不影響彈簧力。力、速度、加速度的單位不同，不比較三種箭頭的絕對長度。</p></article></details></main></body></html>
+<!doctype html>
+<html lang="zh-Hant-TW" data-mode="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>簡諧運動｜物鯉魚教學模擬</title>
+<link rel="icon" href="../../images/fish.png">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="lesson.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="model.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="lesson.js"></script>
+</head>
+<body>
+<noscript>請啟用 JavaScript 以操作簡諧運動模擬。</noscript>
+<div id="app">
+<header>
+<a class="brand" href="../../physics-simulations.html" title="返回物理模擬列表" aria-label="簡諧運動，返回物理模擬列表"><img src="../../images/fish.png" width="32" height="32" alt=""><h1>簡諧運動</h1></a>
+<div class="switches"><label class="v"><input type="checkbox" id="vel" checked>速度</label><label class="a"><input type="checkbox" id="acc" checked>加速度</label><label class="f"><input type="checkbox" id="force">回復力</label><label><input type="checkbox" id="dots">等時點</label></div>
+<div class="tools">
+<button id="noteJump" aria-label="課堂筆記與提問" title="課堂筆記與提問"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C10 4 6 4 2 5V19C6 18 10 18 12 20C14 18 18 18 22 19V5C18 4 14 4 12 6V20"/></svg><span>課堂筆記</span></button>
+<button id="settingsButton" aria-controls="settings" aria-expanded="true" aria-label="收合參數" title="收合參數"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H7M11 6H21M3 18H13M17 18H21M7 4V8H11V4ZM13 16V20H17V16Z"/></svg><span id="settingsLabel">收合參數</span></button>
+<button id="theme" title="淺色模式" aria-label="淺色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path id="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span id="themeLabel">淺色模式</span></button>
+<button id="full" title="全螢幕" aria-label="全螢幕"><svg class="expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg><svg class="shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3V9H3M21 9H15V3M15 21V15H21M3 15H9V21"/></svg><span id="fullLabel">全螢幕</span></button>
+</div>
+</header>
+<div id="notice" role="status" hidden>瀏覽器未開啟全螢幕，已收合參數。按右上角可還原。</div>
+<main>
+<section class="lab" aria-label="同步模擬">
+<div class="transport">
+<div>
+<div class="buttons"><button id="play">▶ 播放</button><button id="start">回起點</button>
+<select id="rate" aria-label="播放速率"><option value=".25">¼ 倍速</option><option value=".5">½ 倍速</option><option value="1" selected>1 倍速</option><option value="2">2 倍速</option></select>
+<label class="loop"><input type="checkbox" id="loop">循環</label>
+</div>
+<p id="status" role="status"></p>
+</div>
+<div class="timeline"><input aria-label="一個週期內的時間" type="range" min="0" max="1000" value="0" id="scrub">
+<div class="ticks"><button>0</button><button><span class="tex display">\frac{T}{4}</span></button><button><span class="tex display">\frac{T}{2}</span></button><button><span class="tex display">\frac{3T}{4}</span></button><button><span class="tex display">T</span></button></div></div>
+</div>
+<div class="views">
+<figure>
+<figcaption class="caption"><span>圓周投影與彈簧　<small>可拖曳圓上點或木塊</small></span><span class="tex">x=A\cos(\omega t)</span></figcaption>
+<canvas id="scene" aria-label="等速圓周運動的水平投影和彈簧木塊同步，向右為正"></canvas>
+</figure>
+<figure>
+<figcaption class="caption"><span>時間圖　<small>拖曳圖線可選取時刻</small></span><span id="time"></span></figcaption>
+<canvas id="plot" aria-label="位移、速度與加速度對時間的關係，可拖曳選取時刻"></canvas>
+</figure>
+<div class="stat" id="stat">
+<div class="x"><span>位移 x</span><b id="x"></b> <small>m</small></div>
+<div class="v"><span>速度 v</span><b id="v"></b> <small>m/s</small></div>
+<div class="a"><span>加速度 a</span><b id="a"></b> <small>m/s²</small></div>
+<div class="f"><span>回復力 F</span><b id="F"></b> <small>N</small></div>
+<div class="period"><span>週期 T</span><b id="period"></b> <small>s</small></div>
+<div class="freq"><span>頻率 f</span><b id="freq"></b> <small>Hz</small></div>
+</div>
+</div>
+</section>
+<section class="settings" id="settings" aria-label="實驗設定與週期比較">
+<label><span class="between">振幅 A<output id="Ao"></output></span><input type="range" id="A" min=".05" max=".30" step=".01" value=".2"></label>
+<label><span class="between">質量 m<output id="mo"></output></span><input type="range" id="m" min=".25" max="4" step=".25" value="1"></label>
+<label><span class="between">彈簧常數 k<output id="ko"></output></span><input type="range" id="k" min="1" max="24" step="1" value="4"></label>
+<div class="presets">
+<div class="presethead"><span>與預設週期比較</span><output id="ratio"></output></div>
+<div class="choices"><button id="reset">預設</button><button data-test="0">A 減半</button><button data-test="1">m × 4</button><button data-test="2">k × 4</button></div>
+</div>
+</section>
+</main>
+</div>
+<dialog id="notes" aria-labelledby="notesTitle">
+<div class="dlghead"><h2 id="notesTitle">課堂筆記與提問</h2><button id="close" aria-label="關閉筆記"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
+<div class="reading">
+<p>木塊在無摩擦的水平面上，從右端靜止釋放。向右為正，平衡點為原點。在相同的質量、彈簧常數和振盪相位下，振幅加倍，速度、加速度和回復力的箭頭長度也加倍。圓上向量的水平分量對應木塊的向量。改變質量或彈簧常數時，為讓箭頭留在畫面內，繪圖比例可能調整，請用數值比較。等時點每隔 0.05 s 記一次。</p>
+<p>拖曳圓上的點、木塊或時間圖，可停在想觀察的時刻。「A 減半」、「m × 4」、「k × 4」以預設值為基準，每次只改一個量。拖曳參數滑桿可自行組合設定，並保留目前的週期比例。</p>
+<div class="formula"><span class="tex">F=-kx</span> <span class="tex">a=-\frac{k}{m}x=-\omega^2x</span> <span class="tex">T=2\pi\sqrt{\frac{m}{k}}</span></div>
+<details><summary>木塊到達平衡點時，會停下來嗎？</summary><p>按「播放」觀察一次往返，再按「<span class="tex">\tfrac{T}{4}</span>」停在平衡點。比較這時的速度和加速度。</p><details><summary>看解釋</summary>木塊從右端往左加速，到平衡點時速率最大。此刻合力為零，但木塊仍有向左的速度。越過平衡點後，彈簧向右推，木塊才開始減速。</details></details>
+<details><summary>兩次經過平衡點，速度一樣嗎？</summary><p>依序按「<span class="tex">\tfrac{T}{4}</span>」和「<span class="tex">\tfrac{3T}{4}</span>」，看位移圖上的綠色虛線往上或往下，再對照速度的正負。也可以直接點圖選時間。</p><details><summary>看解釋</summary>兩次的位移和加速度都為零，速率相同。<span class="tex">\tfrac{T}{4}</span> 時位移曲線往下，速度為負。<span class="tex">\tfrac{3T}{4}</span> 時曲線往上，速度為正。切線的斜率就是瞬時速度。</details></details>
+<details><summary>把木塊拉得更遠，來回一次就要更久嗎？</summary><p>按「預設」並記下週期，再按「A 減半」。接著分別試試質量或彈簧常數變成 4 倍。</p><details><summary>看解釋</summary>理想彈簧的週期為<span class="tex display">T=2\pi\sqrt{\frac{m}{k}}</span>振幅加大，木塊走得更遠，最大速率也等比例增加，週期不變。質量變 4 倍，週期變 2 倍。彈簧常數變 4 倍，週期減半。</details></details>
+<details><summary>圓上的點速率固定，木塊的速率也固定嗎？</summary><p>選 ¼ 倍速播放。沿著藍色虛線往下看，比較圓上綠色速度箭頭的水平分量和木塊的速度。</p><details><summary>看解釋</summary>圓上質點的速率固定，速度方向一直改變。在圓的左右端，速度沿鉛直方向，水平分量為零。在最高點和最低點，速度完全沿水平方向。木塊只沿直線運動。取圓半徑為 <span class="tex">A</span>、角速度為 <span class="tex">\omega</span>，圓上點的水平座標就是木塊的位移。<span class="tex display">x=A\cos(\omega t)</span></details></details>
+<div class="articles">
+<article><h3>一、如何判斷簡諧運動？</h3>
+<p>從平衡點量起，向右為正。假設彈簧符合虎克定律，且可忽略彈簧質量與空氣阻力。把木塊拉到右側，彈簧向左拉。把木塊推到左側，彈簧向右推。偏離越遠，回復力越大。</p>
+<div class="formula"><span class="tex display">ma=F=-kx</span><span class="tex display">a=-\frac{k}{m}x</span></div>
+<p>一維運動中，若加速度的量值與偏離平衡點的距離成正比，方向永遠指向平衡點，就有 <span class="tex">a=-\omega^2x</span>，其中 <span class="tex">\omega</span> 是固定的正數。即使物體規律往返，也要檢查加速度和位移是否符合這個關係。</p></article>
+<article><h3>二、一次往返要多久？</h3>
+<p>振幅 <span class="tex">A</span> 是離平衡點的最大距離。從右端出發，到左端只過了半個週期。回到右端才完成一次振盪，總路程是 <span class="tex">4A</span>。</p>
+<div class="formula"><span class="tex display">\omega=\sqrt{\frac{k}{m}}</span><span class="tex display">T=2\pi\sqrt{\frac{m}{k}}</span><span class="tex display">f=\frac{1}{T}</span></div>
+<p><span class="tex">\omega</span> 是角頻率，單位為 rad/s。週期 <span class="tex">T</span> 是完成一次振盪所需的秒數，頻率 <span class="tex">f</span> 是每秒振盪的次數，單位為 Hz。</p></article>
+<article><h3>三、怎麼從位移圖看出速度？</h3>
+<p>位移對時間圖的切線斜率就是瞬時速度。曲線向下時，木塊往左。斜率越陡，速率越大。兩端的切線水平，木塊暫時靜止。</p>
+<div class="formula"><span class="tex display">x=A\cos(\omega t)</span><span class="tex display">v=-A\omega\sin(\omega t)</span></div>
+<p>這組式子採用右端靜止釋放的起始條件。最大速率為 <span class="tex">A\omega</span>，最大加速度量值為 <span class="tex">A\omega^2</span>。</p></article>
+<article><h3>四、試一試</h3>
+<p>質量 1 kg 的木塊連著彈簧常數 4 N/m 的彈簧，在右側 0.20 m 處由靜止釋放。第一次通過平衡點要多久？當時的速度與加速度各是多少？</p>
+<details><summary>展開解題步驟</summary><p>① 先求角頻率和週期。</p><div class="formula"><span class="tex display">\omega=\sqrt{\frac{4}{1}}=2\,\mathrm{rad/s}</span><span class="tex display">T=\frac{2\pi}{\omega}=\pi\,\mathrm{s}</span></div><p>② 從右端第一次到平衡點，需要四分之一個週期。</p><div class="formula"><span class="tex display">t=\frac{T}{4}=\frac{\pi}{4}\,\mathrm{s}\approx 0.79\,\mathrm{s}</span></div><p>③ 木塊向左通過平衡點，速度為負。此時位移為零，加速度也為零。</p><div class="formula"><span class="tex display">v=-A\omega=-0.40\,\mathrm{m/s}</span><span class="tex display">a=-\omega^2x=0\,\mathrm{m/s^2}</span></div><p>按「預設」，再按「<span class="tex">\tfrac{T}{4}</span>」核對。</p></details>
+</article></div>
+</div>
+</dialog>
+</body>
+</html>

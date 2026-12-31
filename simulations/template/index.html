@@ -1,44 +1,101 @@
-﻿<!DOCTYPE html>
-<html lang="zh-Hant">
+<!doctype html>
+<html lang="zh-Hant-TW" data-mode="dark">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- Copy this folder, then replace the title, lesson content, model.js and lesson.js. -->
-    <title>新模擬模板：等速運動 - 物鯉魚教學模擬</title>
-    <link rel="icon" href="../../images/fish.png">
-    <link rel="stylesheet" href="../../css/simulations.css">
-    <link rel="stylesheet" href="../../css/classroom.css">
-    <!-- Keep this order. No CDN, bundler, or web server is required. -->
-    <script defer src="../../js/classroom.js"></script>
-    <script defer src="model.js"></script>
-    <script defer src="lesson.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>直線運動｜物鯉魚教學模擬</title>
+  <link rel="icon" href="../../images/fish.png">
+  <link rel="stylesheet" href="lesson.css">
+  <script defer src="model.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="lesson.js"></script>
 </head>
-<body class="classroom">
-    <nav class="lesson-nav" aria-label="網站導覽">
-        <a class="lesson-brand" href="../../index.html"><img src="../../images/fish.png" alt="">物鯉魚教學模擬</a>
-        <a href="../../physics-simulations.html">← 返回模擬列表</a>
-    </nav>
-    <main>
-        <header class="lesson-heading">
-            <h1>等速運動</h1>
-            <p>調整初始位置與速度，觀察位置如何隨時間改變。</p>
-        </header>
-        <!-- Classroom builds accessible controls, canvas, readouts and the time slider here. -->
-        <div id="lesson"></div>
-        <noscript>請啟用 JavaScript 以操作模擬；下方仍可閱讀物理原理。</noscript>
-        <details class="lesson-panel lesson-notes">
-            <summary>詳細說明與物理原理</summary>
-            <article>
-                <h2>位置與速度</h2>
-                <p class="formula">x(t) = x₀ + vt　　a = 0</p>
-                <p>向右為正。正速度使位置增加，負速度使位置減少，速度為零時保持靜止。</p>
-            </article>
-            <article>
-                <h2>模型與顯示</h2>
-                <p>物體視為質點，不受外力。軌跡每 0.1 s 取樣，箭頭為速度示意；改變參數後視野會調整。</p>
-                <p>播放與暫停保留狀態，重播回到起點並保留參數；恢復預設會同時還原參數與顯示選項。</p>
-            </article>
-        </details>
-    </main>
+<body>
+  <noscript>請啟用 JavaScript 以操作模擬。</noscript>
+  <header>
+    <a class="brand" href="../../physics-simulations.html" aria-label="直線運動，返回模擬列表">
+      <img src="../../images/fish.png" width="32" height="32" alt="">
+      <h1>直線運動</h1>
+    </a>
+    <div class="switches">
+      <label class="velocity"><input id="vector" type="checkbox" checked>速度向量</label>
+      <label><input id="trail" type="checkbox" checked>等時點</label>
+    </div>
+    <div class="tools">
+      <button id="notesButton" aria-haspopup="dialog">公式</button>
+      <button id="panel" aria-controls="settings" aria-expanded="true">收合參數</button>
+      <button id="theme">淺色模式</button>
+      <button id="full">全螢幕</button>
+    </div>
+  </header>
+  <main>
+    <section class="transport" aria-label="播放控制">
+      <div class="buttons">
+        <button id="play">▶ 播放</button>
+        <button id="start">回起點</button>
+        <button id="step" aria-label="前進 0.1 秒">+0.1 s</button>
+        <select id="rate" aria-label="播放倍速">
+          <option value=".25">¼ 倍速</option><option value=".5">½ 倍速</option>
+          <option value="1" selected>1 倍速</option><option value="2">2 倍速</option>
+        </select>
+        <label><input type="checkbox" id="loop">循環</label>
+      </div>
+      <div class="timeline">
+        <input id="scrub" type="range" min="0" max="8" step="0.01" value="0" aria-label="模擬時間（秒）">
+        <div id="ticks" aria-label="跳到指定秒數"></div>
+      </div>
+    </section>
+
+    <div class="views">
+      <figure>
+        <figcaption>小車位置 x (m) <small>向右為正</small></figcaption>
+        <canvas id="scene" aria-label="小車沿水平位置軸移動，箭頭表示速度"></canvas>
+        <p id="status" role="status"></p>
+      </figure>
+      <figure>
+        <figcaption>位置－時間圖 <small>虛線為預測，可拖曳選時</small></figcaption>
+        <canvas id="plot" aria-label="位置對時間的折線圖，可拖曳或使用上方時間軸選取時刻"></canvas>
+        <div class="stats">
+          <div>時間 t<strong><span id="time"></span> s</strong></div>
+          <div class="position">位置 x<strong><span id="position"></span> m</strong></div>
+          <div class="velocity">速度 v<strong><span id="velocity"></span> m/s</strong></div>
+        </div>
+      </figure>
+    </div>
+
+    <section id="settings" aria-label="實驗參數">
+      <div class="parameter">
+        <label for="x0">初始位置 x₀ <output id="x0Value" for="x0"></output></label>
+        <div class="slider">
+          <button data-for="x0" data-step="-1" aria-label="減少初始位置">−</button>
+          <input id="x0" type="range" min="-4" max="4" step="0.5" value="0">
+          <button data-for="x0" data-step="1" aria-label="增加初始位置">＋</button>
+        </div>
+      </div>
+      <div class="parameter">
+        <label for="v">速度 v <small>可中途調整</small><output id="vValue" for="v"></output></label>
+        <div class="slider">
+          <button data-for="v" data-step="-1" aria-label="減少速度">−</button>
+          <input id="v" type="range" min="-3" max="3" step="0.5" value="2">
+          <button data-for="v" data-step="1" aria-label="增加速度">＋</button>
+        </div>
+      </div>
+      <button id="reset">恢復預設</button>
+    </section>
+  </main>
+
+  <dialog id="notes" aria-labelledby="notesTitle">
+    <div class="dialog-head">
+      <h2 id="notesTitle">直線運動公式</h2>
+      <form method="dialog"><button autofocus>關閉</button></form>
+    </div>
+    <dl>
+      <dt>位移</dt><dd>Δx = x₂ − x₁</dd>
+      <dt>平均速度</dt><dd>v̄ = Δx / Δt</dd>
+      <dt>每段等速運動</dt><dd>x = x₁ + v(t − t₁)</dd>
+    </dl>
+    <p>位置－時間圖的直線斜率就是該段速度。調速視為瞬間改變速度，位置連續。</p>
+  </dialog>
+  <div id="notice" role="status" hidden>瀏覽器未開啟全螢幕，已收合參數。按「還原畫面」即可退出。</div>
 </body>
 </html>

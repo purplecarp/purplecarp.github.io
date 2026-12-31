@@ -1,16 +1,12 @@
-﻿const {test}=require('node:test');
+const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const vm=require('node:vm');
 const model=require('../simulations/spring-shm/model.js');
-let config;
-vm.runInNewContext(fs.readFileSync(require.resolve('../simulations/spring-shm/lesson.js'),'utf8'),{
- window:{},PhysicsModel:model,LessonColors:{},Classroom:function(value){config=value;}
-});
+const draw=require('../simulations/spring-shm/scene.js');
+const defaults={amplitude:.2,k:4,m:1,velocity:true,acceleration:true,force:true,trail:true};
+const ctx=new Proxy({}, {get:(target,key)=>target[key]??(()=>{})});
 function trail(t,params={}){
- const dots=[],p={...config.defaults,...params};
- const ctx=new Proxy({}, {get:(target,key)=>target[key]??(()=>{}),set:(target,key,value)=>(target[key]=value,true)});
- config.views[0].draw({p,width:800,height:450,ctx,text(){},line(){},arrow(){},dot(x,y,r){if(r===2)dots.push([x,y]);}},model.state(p,t));
+ const dots=[],p={...defaults,...params};
+ draw({W:800,H:450,ctx,text(){},line(){},arrow(){},rect(){},dot(x,y,r){if(r===2)dots.push([x,y]);}},p,model.state(p,t),{},.30);
  return dots;
 }
 test('spring trails: new frames preserve every previously generated circle and spring dot',()=>{

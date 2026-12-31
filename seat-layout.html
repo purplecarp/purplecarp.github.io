@@ -5,7 +5,7 @@
     <title>座位表設計 - 李宜閎</title>
     <meta content="IE=edge" http-equiv="X-UA-Compatible">
     <meta content="width=device-width, initial-scale=1" name="viewport">
-    <meta content="座位表設計與 PDF 輸出" name="description">
+    <meta content="班級座位表設計、排座與匯出" name="description">
     <!--Fav-->
     <link href="images/fish.png" rel="shortcut icon">
     <!--styles-->
@@ -17,244 +17,297 @@
     <link href='https://fonts.googleapis.com/css?family=Roboto:400,300,500,700' rel='stylesheet' type='text/css'>
     <style>
       body {
-        background-color: #f5f5f5;
-        padding-top: 2cm;
+        background: #f4f6f9;
       }
-      .usage-guide {
-        max-width: 1160px;
-        margin: 0 auto 10px;
-        padding: 18px 24px;
+      .seat-editor {
+        --line: #dce2ea;
+        --muted: #59667a;
+        --accent: #3455ac;
+        max-width: 1232px;
+        margin: 0 auto;
+        padding: 0 24px 28px;
+        color: #223049;
+        font: 14px/1.5 "Microsoft JhengHei", "PingFang TC", sans-serif;
+      }
+      .seat-editor h1, .seat-editor h2, .seat-editor h3 {
+        margin: 0;
+        color: inherit;
+        line-height: 1.4;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+      .seat-editor h1 { font-size: 23px; }
+      .seat-editor label { font-weight: 400; margin: 0; cursor: pointer; }
+      .seat-editor input[type=checkbox] { margin: 0 3px 0 0; vertical-align: -1px; accent-color: var(--accent); }
+      .seat-editor small, #seatCount, #exportDirtyHint, .mode-hint, .binding-row {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .seat-editor .btn, .seat-editor .form-control {
+        border-radius: 7px;
+        font: inherit;
+        font-size: 14px;
+        line-height: 20px;
+        padding: 7px 11px;
+        height: auto;
+        min-width: 0;
+        margin: 0;
+        box-shadow: none;
+        letter-spacing: normal;
+      }
+      .seat-editor .form-control, .seat-editor .btn-default { color: #304059; border-color: #ced6e1; }
+      .seat-editor .btn-default:hover, .seat-editor .btn-default:focus { background: #f1f5fd; border-color: #91a8d6; }
+      .seat-editor .btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
+      .seat-editor .btn-primary:hover { background: #28448e; }
+      .seat-editor .btn-link { color: var(--muted); padding-inline: 3px; }
+      .seat-editor :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .seat-editor summary { cursor: pointer; list-style: none; }
+      .seat-editor summary::-webkit-details-marker { display: none; }
+      .editor-bar, .editor-title, .file-actions, .heading-row, .seat-controls, .teacher-row,
+      .dimensions, .binding-row, .local-settings, #seatAssignmentPanel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .editor-bar, .heading-row, .binding-row { justify-content: space-between; }
+      .editor-bar { padding: 20px 0; }
+      .editor-title { gap: 12px; }
+      .editor-back { display: grid; place-items: center; min-width: 32px; min-height: 34px; font-size: 22px; color: var(--muted); text-decoration: none; padding: 0 4px; }
+      .editor-back:hover { color: var(--accent); text-decoration: none; }
+      .file-actions { gap: 12px; }
+      .export-menu { position: relative; }
+      .export-menu .caret { margin-left: 5px; }
+      .export-options, .tool-card {
         background: #fff;
-        border-left: 4px solid #818181;
-        border-radius: 4px;
-        box-shadow: 0 2px 8px rgba(0,0,0,.08);
-        color: #444;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+        min-width: 0;
       }
-      .usage-guide h3 {
-        margin: 0 0 10px;
-        color: #333;
-        font-size: 20px;
+      .export-options {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 100;
+        width: min(340px, calc(100vw - 24px));
+        box-shadow: 0 8px 28px #16223a20;
       }
-      .usage-guide ol {
-        margin: 0 0 12px 20px;
-        padding: 0;
-        line-height: 1.8;
-      }
-      .export-actions {
-        max-width: 1160px;
-        margin: 14px auto 0;
-        padding: 18px 24px;
-        background: #fff;
-        border-left: 4px solid #3f51b5;
-        border-radius: 4px;
-        box-shadow: 0 2px 8px rgba(0,0,0,.08);
-      }
-      .export-actions h3 {
-        margin: 0 0 12px;
-        color: #333;
-        font-size: 20px;
-      }
-      .export-action-grid {
+      .export-options, .panel-content, .tool-group {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
         gap: 10px;
       }
-      .export-action-grid .btn,
-      .export-action-grid .form-control {
-        width: 100%;
-        min-height: 40px;
-        margin: 0;
-      }
-      .export-action-notes {
-        margin-top: 10px;
-      }
-      .export-action-notes p {
-        margin: 4px 0 0;
-      }
-      .back-btn {
-        position: fixed;
-        top: 20px;
-        left: 20px;
-        padding: 10px 20px;
-        background-color: #818181;
-        color: white;
-        text-decoration: none;
-        border-radius: 5px;
-        font-size: 14px;
-        transition: all 0.3s ease;
-        z-index: 1000;
-        font-family: '微軟正黑體', 'Microsoft JhengHei', sans-serif;
-      }
-      .back-btn:hover {
-        background-color: #2f2f2f;
-        color: white;
-        text-decoration: none;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-      }
-      .page-header {
-        text-align: center;
-        padding: 0 0 30px;
-        background: white;
-        margin-bottom: 30px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      }
-      .page-title {
-        font-size: 36px;
-        font-weight: 700;
-        color: #333;
-        margin-bottom: 10px;
-        font-family: 'Roboto Slab', serif;
-      }
-      .page-subtitle {
-        font-size: 18px;
-        color: #666;
-        font-family: '微軟正黑體', 'Microsoft JhengHei', sans-serif;
-      }
-      .tool-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
-      }
-      .tool-card {
-        background: white;
-        border-radius: 8px;
-        padding: 30px;
-        margin-bottom: 30px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      }
-      .form-group label {
-        font-weight: 600;
-        color: #333;
-        font-family: '微軟正黑體', 'Microsoft JhengHei', sans-serif;
-      }
-      .btn-custom {
-        background-color: #818181;
-        color: white;
-        border: none;
-      }
-      .btn-custom:hover {
-        background-color: #2f2f2f;
-      }
-      .seat-grid {
+      .teacher-row label { white-space: nowrap; }
+      .workspace-grid {
         display: grid;
-        gap: 12px;
-        margin-top: 20px;
+        grid-template-columns: minmax(0, 1fr) 314px;
+        align-items: start;
+        gap: 16px;
       }
-      .seat-layout {
+      .preview-header { margin-bottom: 16px; flex-wrap: wrap; }
+      #seatStatus { font-weight: 600; color: #465774; }
+      #seatStatus.has-errors, #seatCount.text-danger, .reset-actions button:last-child { color: #ac352e; }
+      #seatAssignmentPanel { flex-wrap: wrap; padding: 10px; background: #eff4ff; border-radius: 8px; margin-bottom: 12px; }
+      #seatAssignmentSelect { flex: 1 1 100px; max-width: 240px; }
+      .close-assignment { margin-left: auto; color: var(--muted); background: none; border: none; font-size: 20px; }
+      #seatScroll { overflow-x: auto; }
+      .seat-layout { min-width: calc(var(--column-count) * 90px - 8px); }
+      .seat-grid { display: grid; gap: 8px; }
+      .podium-bar {
+        display: none;
+        justify-content: center;
+        align-items: center;
+        height: 32px;
+        width: 45%;
+        margin: 0 auto;
+        color: #465774;
+        background: #e8edf4;
+        border-radius: 6px;
+        letter-spacing: 4px;
+        font-weight: 600;
+      }
+      .podium-top { margin-bottom: 14px; }
+      .podium-bottom { margin-top: 14px; }
+      .seat-cell {
+        position: relative;
+        min-height: 78px;
         display: flex;
         flex-direction: column;
-      }
-      .podium-bar {
-        height: 28px;
-        border: 2px solid #c8c8c8;
-        background: linear-gradient(180deg, #f8f8f8 0%, #eaeaea 100%);
-        border-radius: 1pt;
-        color: #555;
-        font-size: 13px;
-        font-weight: 600;
-        display: none;
         align-items: center;
         justify-content: center;
-        letter-spacing: 2px;
+        padding: 8px 5px;
+        border: 1px solid #cbd5e3;
+        background: #f9fbfe;
+        border-radius: 8px;
+        text-align: center;
+        overflow-wrap: anywhere;
+        cursor: pointer;
       }
-      .podium-top {
-        margin-bottom: 12px;
+      .seat-cell:has(.seat-empty) { background: #fafbfc; border-style: dashed; }
+      .seat-empty { font-size: 13px; font-weight: 400; color: #78869b; }
+      .seat-name { font-size: 16px; font-weight: 700; }
+      .seat-english { font-size: 13px; line-height: 1.3; color: #435678; overflow-wrap: anywhere; }
+      .seat-role, .seat-assistant { font-size: 12px; color: var(--muted); }
+      .seat-cell[draggable="true"] { cursor: grab; }
+      .seat-cell.drag-source { opacity: .45; }
+      .seat-cell.locked-empty { background: #edf0f4; border-style: solid; }
+      .locked-empty .seat-empty { color: #59667a; }
+      .seat-cell.prebound { border-color: #9576cd; background: #f7f4fe; }
+      .seat-binding-badge { font-size: 11px; color: #6b479e; }
+      .seat-cell.rule-conflict { border-color: #b24634; background: #fff1eb; }
+      .seat-cell:hover, .seat-cell.selected { border-color: var(--accent); background: #edf3ff; }
+      .seat-cell.swap-pending { background: #fff5dc; border-color: #cc8310; }
+      .seat-cell.drop-target, .seat-cell:focus-visible, .seat-cell.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
+      .drag-grip { display: none; touch-action: none; user-select: none; }
+      @media (any-pointer: coarse) {
+        .drag-grip { display: block; color: var(--accent); font-size: 20px; line-height: 30px; width: 100%; }
       }
-      .podium-bottom {
+      .side-tools { padding-block: 0; }
+      .tool-group { padding-block: 18px; }
+      .tool-group + .tool-group, .planner-panel, .reset-actions { border-top: 1px solid #e6eaf0; }
+      .button-pair, .grid-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .grid-settings { grid-template-columns: minmax(0, 1fr) 112px; gap: 12px; }
+      .dimensions { min-width: 0; gap: 5px; }
+      .dimensions .form-control { padding-inline: 4px; text-align: center; }
+      .mode-hint:empty, .binding-row:has(#preboundSeatHint:empty), #ruleList:empty { display: none; }
+      .planner-panel summary { padding: 14px 0; font-weight: 600; }
+      .planner-panel summary span { color: var(--muted); margin-left: 4px; font-weight: 400; }
+      .planner-panel summary::after { content: '＋'; float: right; color: var(--muted); }
+      .planner-panel[open] summary::after { content: '−'; }
+      .panel-content { padding-bottom: 15px; }
+      .help-lines { font-size: 13px; color: var(--muted); gap: 5px; }
+      #ruleList { list-style: none; padding: 0; margin: 0; }
+      #ruleList li { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding-block: 4px; }
+      .reset-actions { padding-block: 10px; }
+      .quick-roles { margin-top: 16px; }
+      .quick-roles .heading-row { justify-content: flex-start; gap: 16px; }
+      .role-switch { display: flex; background: #eef1f6; border-radius: 8px; padding: 3px; }
+      .role-switch button {
+        padding: 5px 18px;
+        color: var(--muted);
+        background: none;
+        border: 0;
+        border-radius: 6px;
+        font: inherit;
+        font-weight: 600;
+      }
+      .role-switch button[aria-pressed=true] {
+        background: white;
+        color: var(--accent);
+        box-shadow: 0 1px 3px #172d5320;
+      }
+      #newQuickRole { margin-left: auto; }
+      #quickRoleForm:not([hidden]) {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
         margin-top: 12px;
       }
-      .seat-cell {
-        min-height: 90px;
-        padding: 12px;
-        border: 2px solid #ccc;
-        border-radius: 1pt;
-        background: #fafafa;
-        cursor: pointer;
-        position: relative;
-        transition: all 0.25s ease;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
+      #quickRoleForm .form-control { flex: 1 1 130px; max-width: 240px; }
+      .quick-role-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px 12px;
+        margin-top: 16px;
+        --role-mint: #edf7f3;
       }
-      .seat-cell:hover {
-        border-color: #818181;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-      }
-      .seat-cell.selected {
-        border-color: #3f51b5;
-        background: #eef0ff;
-      }
-      .seat-cell.swap-pending {
-        border-color: #f0ad4e;
-        background: #fff6e8;
-      }
-      .seat-cell.locked-empty {
-        border-color: #999;
-        background: #eeeeee;
-        color: #777;
-      }
-      .seat-cell.prebound {
-        border-color: #7b4ab5;
-        background: #f5effc;
-        box-shadow: inset 0 0 0 1px #7b4ab5;
-      }
-      .seat-binding-badge {
-        position: absolute;
-        top: 5px;
-        right: 6px;
-        padding: 1px 5px;
-        border-radius: 10px;
-        background: #7b4ab5;
-        color: #fff;
-        font-size: 10px;
-        font-weight: 700;
-        line-height: 1.5;
-      }
-      .seat-number {
-        font-size: 14px;
-        font-weight: 700;
-        color: #555;
-      }
-      .seat-name {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin-top: 8px;
-        word-break: break-word;
-      }
-      .seat-role,
-      .seat-assistant {
-        font-size: 12px;
-        color: #666;
-        margin-top: 4px;
-        word-break: break-word;
-      }
-      .seat-empty {
-        color: #999;
-      }
-      .sidebar-card {
-        background: #fafafa;
-        border: 1px solid #e3e3e3;
+      .quick-role {
+        display: grid;
+        grid-template-columns: 4.6em minmax(0, 1fr);
+        gap: 6px;
+        align-items: start;
+        align-content: start;
+        padding: 7px 9px;
         border-radius: 8px;
-        padding: 20px;
+        background: #f0f3fc;
       }
-      .sidebar-card h5 {
-        font-weight: 700;
-        margin-bottom: 15px;
+      /* Alternate across rows as well as columns at each grid width. */
+      @media (width > 1080px) {
+        .quick-role:is(:nth-child(8n+2), :nth-child(8n+4), :nth-child(8n+5), :nth-child(8n+7)) {
+          background: var(--role-mint);
+        }
       }
-      .table tbody tr.selected-row {
-        background: #f0f4ff;
+      .quick-role-name { font-weight: 600; padding-top: 7px; overflow-wrap: anywhere; }
+      .quick-role-slot { display: flex; align-items: center; gap: 4px; grid-column: 2; }
+      .quick-role-slot select.form-control { padding: 6px 8px; color: var(--muted); }
+      .quick-role-slot select.has-student { background: #f1f5ff; color: #28448e; border-color: #c9d5f1; }
+      .quick-role-slot button { background: none; border: 0; padding: 0; width: 28px; height: 34px; flex-shrink: 0; color: var(--accent); font-size: 18px; }
+      .quick-role-slot button:hover { background: #eef3ff; border-radius: 6px; }
+      .quick-role-slot select:disabled { background: #f7f9fc; border-color: var(--line); }
+      @media (max-width: 1080px) {
+        .quick-role-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       }
-      .pdf-note {
-        font-size: 13px;
-        color: #666;
+      @media (820px < width <= 1080px) {
+        .quick-role:nth-child(even) { background: var(--role-mint); }
       }
-      .export-dirty-note {
-        font-size: 13px;
-        font-weight: 600;
-        color: #d9534f;
-        margin-top: 8px;
+      @media (max-width: 820px) {
+        .quick-role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .quick-role:is(:nth-child(4n+2), :nth-child(4n+3)) { background: var(--role-mint); }
+      }
+      @media (max-width: 550px) {
+        .quick-roles .heading-row { gap: 8px; }
+        .role-switch button { padding-inline: 10px; }
+        .quick-role { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+        .quick-role-slot { width: 100%; }
+        .quick-role-name { padding-top: 0; }
+        .quick-role-slot select.form-control { font-size: 13px; padding-inline: 4px; }
+        #quickRoleForm .form-control { flex: 1 1 40%; }
+      }
+      .roster-card { margin-top: 16px; }
+      .roster-card .heading-row { margin-bottom: 12px; }
+      .roster-card .table-responsive, .roster-card table { margin: 0; }
+      #studentTable { min-width: 1130px; }
+      #studentTable th:nth-child(5) { min-width: 135px; }
+      #studentTable th { background: #f5f7fa; font-size: 13px; color: #526079; }
+      #studentTable td { vertical-align: middle; }
+      #studentTable th { white-space: nowrap; }
+      #studentTable :is(th, td):nth-child(6), #studentTable :is(th, td):nth-child(7) {
+        min-width: 82px;
+        max-width: 145px;
+        overflow-wrap: anywhere;
+      }
+      #studentTable .form-control, .seat-editor .btn-xs { padding: 4px 6px; font-size: 13px; }
+      .table tbody tr.selected-row { background: #edf3ff; }
+      .local-settings { color: var(--muted); margin-top: 16px; gap: 16px; }
+      .local-settings h3 { font-size: 14px; }
+      .local-settings label { font-size: 13px; }
+      @media (max-width: 960px) {
+        .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+        .seat-editor { padding-inline: 12px; }
+        .tool-card { padding-inline: 14px; }
+        .grid-settings { grid-template-columns: 1fr 1fr; }
+        .side-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-items: start; }
+        .tool-group + .tool-group { border-top: 0; }
+        .reset-actions { grid-column: 1 / -1; }
+      }
+      @media (max-width: 660px) {
+        .editor-bar { flex-wrap: wrap; padding: 12px 0; gap: 10px; }
+        .editor-title { gap: 6px; }
+        .seat-editor h1 { font-size: 20px; }
+        .file-actions, .seat-controls { width: 100%; justify-content: space-between; gap: 6px; }
+        .seat-controls > *, .file-actions > * { flex: 1; }
+        .export-menu summary { width: 100%; }
+        .seat-editor .btn { font-size: 13px; padding: 8px 6px; }
+        .preview-card { padding: 12px; }
+        .preview-header { margin-bottom: 12px; gap: 10px; }
+        .seat-layout { min-width: calc(var(--column-count) * 52px - 4px); }
+        .seat-grid { gap: 4px; }
+        .seat-cell { min-height: 60px; padding: 4px 2px; border-radius: 6px; }
+        .seat-name { font-size: 14px; line-height: 1.4; }
+        .student-no { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+        .seat-empty { font-size: 12px; }
+        .drag-grip { line-height: 24px; font-size: 18px; }
+        .seat-english, .seat-role, .seat-assistant { font-size: 11px; }
+        #seatAssignmentPanel { gap: 5px; padding: 7px; font-size: 13px; }
+        #seatAssignmentSelect { flex-basis: 85px; padding-inline: 4px; }
+        .side-tools { display: block; }
+        .tool-group + .tool-group { padding-top: 0; }
+        .local-settings { display: block; }
+        .local-settings h3 { margin-bottom: 6px; }
+        .role-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       body.role-modal-open {
         overflow: hidden;
@@ -347,157 +400,167 @@
       .role-custom-field .help-block {
         margin-bottom: 0;
       }
-      .pdf-layout-select {
-        margin-top: 10px;
-      }
-      .input-group-addon {
-        background: #f5f5f5;
-        border: 1px solid #ccc;
-        border-left: 0;
-      }
-      @media (max-width: 767px) {
-        .export-action-grid {
-          grid-template-columns: 1fr;
-        }
-        .seat-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .role-option-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
     </style>
   </head>
   <body>
-    <a href="teacher-tools.html" class="back-btn">← 返回教師工具</a>
-    <div class="page-header">
-      <div class="container">
-        <h1 class="page-title">座位表設計</h1>
-        <p class="page-subtitle">座位表設計與 PDF 輸出</p>
-      </div>
-    </div>
-
-    <div class="usage-guide">
-      <h3>使用指引</h3>
-      <ol>
-        <li><strong>建議先匯出空白的學生資料</strong>，再從「機構書籤 &gt; 師生帳號查詢 &gt; 學生帳號查詢」複製學生資料到空白學生資料Excel，完成後再匯入系統。</li>
-        <li>設定座位排數、座位列數與講台位置。</li>
-        <li>匯入學生資料後，可輸入座號自動帶入位置，或點擊座位後從右側下拉選單指派學生；若要保留特定學生的位置，請勾選「預先綁定」。隨機安排預設會避免未綁定學生回到前次位置。</li>
-        <li>輸入導師姓名、選擇是否顯示當日日期，再選擇輸出版面樣式並匯出 PDF 或 Word；每次匯出前都可以修改檔名。</li>
-      </ol>
-    </div>
-
-    <section class="export-actions" aria-labelledby="exportActionsTitle">
-      <h3 id="exportActionsTitle">檔案與匯出</h3>
-      <div class="export-action-grid">
-        <button class="btn btn-default" type="button" onclick="exportStudents()">📥 第一次使用，先匯出空白學生資料</button>
-        <button class="btn btn-default" type="button" onclick="triggerImport()">📤 匯入學生資料 Excel 檔</button>
-        <button class="btn btn-default" type="button" onclick="exportStudents()">📥 匯出學生資料 Excel 檔</button>
-        <select id="pdfOrientation" class="form-control" onchange="onPdfLayoutStyleChange()" aria-label="選擇匯出版面">
-          <option value="landscape">版面：橫式（名條＋座位表）</option>
-          <option value="portrait">版面：直式（名條＋座位表）</option>
-          <option value="portrait-summary" selected>版面：直式（名條＋幹部名單＋座位表）</option>
-        </select>
-        <button class="btn btn-primary" type="button" onclick="exportPdf()">🖨️ 匯出 PDF A4</button>
-        <button class="btn btn-success" type="button" onclick="exportWordA4()">📝 匯出 Word A4（可能會跑版）</button>
-      </div>
-      <div class="export-action-notes">
-        <p id="pdfLayoutNote" class="pdf-note">橫式輸出兩頁：講台在上、講台在下（180 度旋轉），且包含名條清單。</p>
-        <p class="pdf-note">PDF 與 Word A4 皆會依照上方版面選單匯出；下載前可修改 XLSX、PDF 或 DOCX 檔名。</p>
-        <p id="exportDirtyHint" class="export-dirty-note">目前資料已有變動，請重新匯出座位表。</p>
-      </div>
-    </section>
-
-    <div class="tool-container">
-      <div class="tool-card">
-        <div class="row">
-          <div class="col-md-8">
-            <div class="sidebar-card" style="padding: 20px 24px 24px;">
-              <h5>座位表預覽</h5>
-              <div id="seatLayout" class="seat-layout">
-                <div id="podiumTop" class="podium-bar podium-top">講台</div>
-                <div id="seatGrid" class="seat-grid"></div>
-                <div id="podiumBottom" class="podium-bar podium-bottom">講台</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4">
-            <div class="sidebar-card" style="margin-bottom: 20px;">
-              <h5>座位設定</h5>
-              <div class="form-group">
-                <label>座位排數</label>
-                <div class="input-group">
-                  <input id="seatRows" type="number" class="form-control" min="1" max="20" value="6" onchange="onLayoutConfigChange()">
-                  <span class="input-group-addon">✕</span>
-                  <input id="seatCols" type="number" class="form-control" min="1" max="20" value="6" onchange="onLayoutConfigChange()">
-                </div>
-              </div>
-              <div class="form-group">
-                <label>座位總數</label>
-                <p id="seatCount" class="form-control-static">36</p>
-              </div>
-              <div class="form-group">
-                <label>講台位置</label>
-                <select id="podiumPosition" class="form-control" onchange="onLayoutConfigChange()">
-                  <option value="bottom" selected>講台在下</option>
-                  <option value="top">講台在上</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="homeroomTeacher">導師姓名</label>
-                <input id="homeroomTeacher" type="text" class="form-control" placeholder="例如：李宜閎" oninput="markExportDirty()">
-              </div>
-              <div class="checkbox" style="margin-bottom: 16px;">
-                <label>
-                  <input id="pdfIncludeDate" type="checkbox" checked onchange="markExportDirty()">
-                  匯出時同步顯示當日日期（民國年）
-                </label>
-              </div>
-              <div id="seatAssignmentPanel" class="form-group" style="display: none;">
-                <label id="selectedSeatLabel">指派座位</label>
-                <select id="seatAssignmentSelect" class="form-control" onchange="assignSelectedSeat(this.value)">
-                  <option value="">空位</option>
-                </select>
-                <div id="seatPrebindControl" class="checkbox" style="display:none; margin: 8px 0 0;">
-                  <label>
-                    <input id="seatPrebindCheckbox" type="checkbox" onchange="toggleSelectedSeatPrebinding(this.checked)">
-                    預先綁定（隨機分配時保留此位置）
-                  </label>
-                </div>
-                <p class="pdf-note" style="margin: 6px 0 0;">先指派學生，再勾選預先綁定；隨機安排只會分配其他學生。</p>
-              </div>
-            </div>
-
-            <div class="sidebar-card" style="margin-bottom: 20px;">
-              <h5>快速操作</h5>
-              <button class="btn btn-custom btn-block" style="margin-top: 10px;" onclick="quickArrangeSeats1()">↙️ 快速排列 1：左下往上、向右</button>
-              <button class="btn btn-custom btn-block" style="margin-top: 10px;" onclick="quickArrangeSeats2()">↘️ 快速排列 2：右下往上、向左</button>
-              <button class="btn btn-custom btn-block" style="margin-top: 10px;" onclick="randomizeSeats()">🎲 隨機安排座位</button>
-              <div class="checkbox" style="margin: 9px 0 0;">
-                <label>
-                  <input id="avoidPreviousSeat" type="checkbox">
-                  避免與前次座位重複
-                </label>
-              </div>
-              <p class="pdf-note" style="margin: 3px 0 0;">未綁定學生不會回到隨機前的原位置；預先綁定者不受此限制。</p>
-              <p id="preboundSeatHint" class="pdf-note" style="margin-top: 8px; margin-bottom: 0;">目前沒有預先綁定的座位。</p>
-              <button id="clearPrebindingsBtn" class="btn btn-default btn-block" style="display:none; margin-top: 8px;" onclick="clearAllPrebindings()">🔓 解除所有預先綁定</button>
-              <button class="btn btn-default btn-block" style="margin-top: 10px;" onclick="clearAllSeatAssignments()">🧹 清空所有座位</button>
-              <button class="btn btn-default btn-block" style="margin-top: 10px;" onclick="resetToOriginalSeatState()">↩️ 重置為原始</button>
-              <button id="emptySeatLockBtn" class="btn btn-default btn-block" style="margin-top: 10px;" onclick="toggleEmptySeatLockMode()">🔒 鎖定座位為空</button>
-              <p id="emptySeatLockHint" class="pdf-note" style="margin-top: 8px; margin-bottom: 0;">鎖定模式未啟用。</p>
-              <button id="swapModeBtn" class="btn btn-default btn-block" style="margin-top: 10px;" onclick="toggleSwapMode()">🔄 開啟交換座位模式</button>
-              <p id="swapModeHint" class="pdf-note" style="margin-top: 8px; margin-bottom: 0;">交換模式未啟用。</p>
-            </div>
-
-          </div>
+    <main class="seat-editor">
+      <header class="editor-bar">
+        <div class="editor-title">
+          <a href="teacher-tools.html" class="editor-back" aria-label="返回教師工具" title="返回教師工具">←</a>
+          <h1>座位表設計</h1>
         </div>
+        <nav class="file-actions" aria-label="檔案">
+          <button class="btn btn-link" onclick="exportStudents(true)">空白範本</button>
+          <button class="btn btn-default" onclick="triggerImport()">匯入 Excel</button>
+          <details class="export-menu">
+            <summary class="btn btn-primary">匯出 <span class="caret"></span></summary>
+            <div class="export-options">
+              <div class="heading-row">
+                <strong>座位表 · A4</strong>
+                <span id="exportDirtyHint">待匯出</span>
+              </div>
+              <select id="pdfOrientation" class="form-control" onchange="onPdfLayoutStyleChange()" aria-label="匯出版面">
+                <option value="landscape">橫式 · 名條與座位表</option>
+                <option value="portrait">直式 · 名條與座位表</option>
+                <option value="portrait-summary" selected>直式 · 含名條與幹部名單</option>
+              </select>
+              <small id="pdfLayoutNote"></small>
+              <div class="teacher-row">
+                <input id="homeroomTeacher" type="text" class="form-control" placeholder="導師姓名" aria-label="導師姓名" onchange="markExportDirty()">
+                <label><input id="pdfIncludeDate" type="checkbox" checked onchange="markExportDirty()"> 顯示日期</label>
+              </div>
+              <div class="button-pair">
+                <button class="btn btn-primary" onclick="exportPdf()">PDF</button>
+                <button class="btn btn-default" title="Word 版面可能因字型而異" onclick="exportWordA4()">Word</button>
+              </div>
+              <button class="btn btn-default" onclick="exportStudents()">座位表與名單 · Excel</button>
+            </div>
+          </details>
+        </nav>
+      </header>
+      <div class="workspace-grid">
+        <section class="tool-card preview-card" aria-label="座位表預覽">
+          <div class="heading-row preview-header">
+            <div id="seatStatus" role="status"></div>
+            <div class="seat-controls">
+              <button class="btn btn-default" id="undoSeat" onclick="stepHistory(true)" disabled title="Ctrl / ⌘ + Z">↶ 上一步</button>
+              <button class="btn btn-default" id="redoSeat" onclick="stepHistory(false)" disabled title="Ctrl / ⌘ + Shift + Z">↷ 下一步</button>
+              <button class="btn btn-default" onclick="saveNamedHistory()">儲存紀錄</button>
+            </div>
+          </div>
+          <div id="seatAssignmentPanel" style="display:none">
+            <label for="seatAssignmentSelect" id="selectedSeatLabel">指派座位</label>
+            <select id="seatAssignmentSelect" class="form-control" onchange="assignSelectedSeat(this.value)">
+              <option value="">空位</option>
+            </select>
+            <label id="seatPrebindControl" style="display:none">
+              <input id="seatPrebindCheckbox" type="checkbox" onchange="toggleSelectedSeatPrebinding(this.checked)"> 綁定座位
+            </label>
+            <button class="close-assignment" aria-label="取消選取" onclick="selectedSeat = null; renderSeatGrid()">×</button>
+          </div>
+          <div id="seatScroll">
+            <div id="seatLayout" class="seat-layout">
+              <div id="podiumTop" class="podium-bar podium-top">講台</div>
+              <div id="seatGrid" class="seat-grid"></div>
+              <div id="podiumBottom" class="podium-bar podium-bottom">講台</div>
+            </div>
+          </div>
+        </section>
+        <aside class="tool-card side-tools" aria-label="排座工具">
+          <div class="tool-group">
+            <div class="heading-row">
+              <h2>座位設定</h2>
+              <span id="seatCount"></span>
+            </div>
+            <div class="grid-settings">
+              <div class="dimensions">
+                <input id="seatRows" aria-label="座位排數" title="排數" type="number" class="form-control" min="1" max="20" value="6" onchange="onLayoutConfigChange()">
+                <span>×</span>
+                <input id="seatCols" aria-label="座位列數" title="列數" type="number" class="form-control" min="1" max="20" value="6" onchange="onLayoutConfigChange()">
+              </div>
+              <select id="podiumPosition" aria-label="講台位置" class="form-control" onchange="onLayoutConfigChange()">
+                <option value="bottom" selected>講台在下</option>
+                <option value="top">講台在上</option>
+              </select>
+            </div>
+            <label><input id="showEnglishName" type="checkbox" onchange="renderSeatGrid(); markExportDirty()"> 顯示英文姓名</label>
+          </div>
+          <div class="tool-group">
+            <button class="btn btn-primary" onclick="randomizeSeats()">隨機排座</button>
+            <label><input id="avoidPreviousSeat" type="checkbox" onchange="markExportDirty()"> 避開原座位</label>
+            <div class="button-pair">
+              <button class="btn btn-default" title="從左下往上排，再往右" onclick="quickArrangeSeats1()">左下起排 ↑</button>
+              <button class="btn btn-default" title="從右下往上排，再往左" onclick="quickArrangeSeats2()">右下起排 ↑</button>
+              <button id="swapModeBtn" class="btn btn-default" onclick="toggleSwapMode()">交換座位</button>
+              <button id="emptySeatLockBtn" class="btn btn-default" onclick="toggleEmptySeatLockMode()">鎖定空位</button>
+            </div>
+            <div class="mode-hint" id="swapModeHint" role="status"></div>
+            <div class="mode-hint" id="emptySeatLockHint" role="status"></div>
+            <div class="binding-row">
+              <span id="preboundSeatHint"></span>
+              <button id="clearPrebindingsBtn" class="btn btn-link" style="display:none" onclick="clearAllPrebindings()">全部解除</button>
+            </div>
+          </div>
+          <details class="planner-panel">
+            <summary>歷次紀錄 <span id="historyCount">0</span></summary>
+            <div class="panel-content">
+              <select id="historySelect" aria-label="選擇歷次座位紀錄" class="form-control"></select>
+              <div class="button-pair">
+                <button id="restoreHistory" class="btn btn-default" onclick="restoreHistory()">還原</button>
+                <button id="deleteHistory" class="btn btn-default" onclick="deleteHistory()">刪除</button>
+              </div>
+              <small>保留最近 30 份，含名單與設定。</small>
+            </div>
+          </details>
+          <details class="planner-panel">
+            <summary>相鄰限制 <span id="ruleCount">0</span></summary>
+            <div class="panel-content">
+              <div class="button-pair">
+                <select id="ruleLeft" aria-label="限制相鄰的學生 A" class="form-control"></select>
+                <select id="ruleRight" aria-label="限制相鄰的學生 B" class="form-control"></select>
+              </div>
+              <button id="addRule" class="btn btn-default" onclick="addSeparationPair()">禁止兩人相鄰</button>
+              <label><input type="checkbox" id="diagonalRule" onchange="setDiagonalRule(this.checked)"> 斜角也算相鄰</label>
+              <ul id="ruleList"></ul>
+            </div>
+          </details>
+          <details class="planner-panel">
+            <summary>操作說明</summary>
+            <div class="panel-content help-lines">
+              <div>匯入名單，或在下方新增學生。</div>
+              <div>點座位指派學生，拖曳可換位。觸控請拖曳 ⠿。</div>
+              <div>自動排座會保留綁定座位。</div>
+            </div>
+          </details>
+          <div class="button-pair reset-actions">
+            <button class="btn btn-link" onclick="resetToOriginalSeatState()">還原原始座位</button>
+            <button class="btn btn-link" onclick="clearAllSeatAssignments()">清空座位</button>
+          </div>
+        </aside>
       </div>
-
-      <div class="tool-card">
-        <h4>學生資料清單</h4>
-        <p>可匯入或匯出 XLSX 檔案，資料欄位為：班級、座號、學號、姓名、幹部、小老師、位置座標、預先綁定。</p>
+      <section class="tool-card quick-roles" aria-labelledby="quickRoleTitle">
+        <div class="heading-row">
+          <h2 id="quickRoleTitle">職務指派</h2>
+          <div class="role-switch" role="group" aria-label="職務類別">
+            <button type="button" id="quickAssistant" aria-pressed="true" aria-controls="quickRoleGrid" onclick="showRoleGroup('assistant')">小老師</button>
+            <button type="button" id="quickOfficer" aria-pressed="false" aria-controls="quickRoleGrid" onclick="showRoleGroup('officer')">幹部</button>
+          </div>
+          <button type="button" class="btn btn-default" id="newQuickRole" aria-expanded="false" aria-controls="quickRoleForm" onclick="toggleQuickRoleForm()">＋ 自訂</button>
+        </div>
+        <form id="quickRoleForm" hidden onsubmit="event.preventDefault(); addQuickRole()">
+          <input class="form-control" id="quickRoleName" aria-label="自訂科目或職務" maxlength="60" required>
+          <select class="form-control" id="quickRoleStudent" aria-label="自訂職務的學生" required></select>
+          <button class="btn btn-primary" type="submit">指派</button>
+          <button class="btn btn-link" type="button" onclick="toggleQuickRoleForm(false)">取消</button>
+        </form>
+        <div id="quickRoleGrid" class="quick-role-grid"></div>
+        <div id="quickRoleNotice" class="sr-only" role="status"></div>
+      </section>
+      <section class="tool-card roster-card">
+        <div class="heading-row">
+          <h2>學生名單</h2>
+          <button class="btn btn-default" onclick="addStudentRow()">＋ 新增學生</button>
+        </div>
         <div class="table-responsive">
           <table class="table table-bordered table-hover" id="studentTable">
             <thead>
@@ -506,6 +569,7 @@
                 <th style="width:95px;">座號</th>
                 <th>學號</th>
                 <th>姓名</th>
+                <th>英文姓名</th>
                 <th>幹部</th>
                 <th>小老師</th>
                 <th style="width:120px;">位置座標</th>
@@ -516,13 +580,12 @@
             <tbody id="studentTableBody"></tbody>
           </table>
         </div>
-      </div>
-    </div>
-
-    <section class="panel panel-default" style="padding:16px; margin:16px 0;" aria-labelledby="localDataTitle">
-      <h3 id="localDataTitle">本機資料與備份</h3>
-      <label><input id="retainClassData" type="checkbox" checked onchange="changeClassDataRetention()"> 在這台電腦保留班級資料</label>
-    </section>
+      </section>
+      <section class="local-settings" aria-labelledby="localDataTitle">
+        <h3 id="localDataTitle">本機儲存</h3>
+        <label><input id="retainClassData" type="checkbox" checked onchange="changeClassDataRetention()"> 保留名單與座位紀錄（取消勾選會刪除本機資料）</label>
+      </section>
+    </main>
 
     <div id="roleAssignmentModal" class="role-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="roleAssignmentTitle" onclick="handleRoleModalBackdrop(event)">
       <div class="role-modal-dialog">
@@ -592,6 +655,19 @@
         updatePdfLayoutNote();
         document.addEventListener('keydown', handleRoleModalKeydown);
         if (!initializeClassStorage()) addStudentRow();
+        startSeatHistory();
+        initializeSeatDrag();
+        const menu = document.querySelector('.export-menu');
+        document.addEventListener('click', event => {
+          if (!menu.contains(event.target)) menu.open = false;
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+          }
+        });
+        document.addEventListener('keydown', seatShortcuts);
       }
 
       function normalizeRoleList(rawValue) {
@@ -626,8 +702,13 @@
         return ['1', 'true', 'yes', 'y', '是', '已綁定', '綁定'].includes(String(value || '').trim().toLowerCase());
       }
 
+      function visibleEnglishName(student) {
+        if (!document.getElementById('showEnglishName').checked) return '';
+        return String(student?.englishName || '').trim();
+      }
+
       function isStudentDataRow(student) {
-        return [student.class, student.seat, student.studentId, student.name, student.assistant]
+        return [student.class, student.seat, student.studentId, student.name, student.englishName, student.assistant]
           .some(value => String(value || '').trim()) || getOfficerDisplay(student) !== '';
       }
 
@@ -638,6 +719,7 @@
           position: '',
           studentId: '',
           name: '',
+          englishName: '',
           officer: '',
           officers: [],
           assistant: '',
@@ -655,7 +737,8 @@
         hint.style.display = isExportDirty ? 'block' : 'none';
       }
 
-      function markExportDirty() {
+      function markExportDirty(title) {
+        recordChange(title);
         isExportDirty = true;
         updateExportDirtyUi();
         scheduleClassDataSave();
@@ -677,14 +760,8 @@
       function updatePdfLayoutNote() {
         const note = document.getElementById('pdfLayoutNote');
         if (!note) return;
-        const layoutStyle = getSelectedPdfLayoutStyle();
-        if (layoutStyle === 'portrait-summary') {
-          note.textContent = '直式綜合版只輸出一頁 A4：左上分列顯示幹部與小老師、左下為座位表，右側為全班名條。';
-          return;
-        }
-        note.textContent = layoutStyle === 'portrait'
-          ? '舊直式輸出兩頁：座位表在上、名條清單在下，另附講台方向相反版本。'
-          : '舊橫式輸出兩頁：座位表在左、名條清單在右，另附講台方向相反版本。';
+        note.textContent = getSelectedPdfLayoutStyle() === 'portrait-summary'
+          ? '1 頁，含幹部與小老師名單' : '2 頁，講台在上、在下各一份';
       }
 
       function onPdfLayoutStyleChange() {
@@ -732,48 +809,35 @@
       }
 
       function onLayoutConfigChange() {
-        renderSeatGrid();
-        markExportDirty();
+        resizeGrid();
       }
 
       function updateSwapModeUi(message) {
         const btn = document.getElementById('swapModeBtn');
         const hint = document.getElementById('swapModeHint');
         if (!btn || !hint) return;
-        if (isSwapMode) {
-          btn.textContent = '🔄 關閉交換座位模式';
-          btn.className = 'btn btn-warning btn-block';
-          hint.textContent = message || '交換模式啟用中：請依序點擊兩個位置進行對調。';
-          return;
-        }
-        btn.textContent = '🔄 開啟交換座位模式';
-        btn.className = 'btn btn-default btn-block';
-        hint.textContent = message || '交換模式未啟用。';
+        btn.textContent = isSwapMode ? '結束交換' : '交換座位';
+        btn.className = isSwapMode ? 'btn btn-primary' : 'btn btn-default';
+        btn.setAttribute('aria-pressed', String(isSwapMode));
+        hint.textContent = isSwapMode ? message || '依序點選兩個座位' : '';
       }
 
       function updateEmptySeatLockUi(message) {
         const btn = document.getElementById('emptySeatLockBtn');
         const hint = document.getElementById('emptySeatLockHint');
         if (!btn || !hint) return;
-        if (isEmptySeatLockMode) {
-          btn.textContent = '🔒 關閉鎖定空位模式';
-          btn.className = 'btn btn-warning btn-block';
-          hint.textContent = message || '請點擊空位切換鎖定狀態，快速排列時會跳過鎖定空位。';
-          return;
-        }
-        btn.textContent = '🔒 鎖定座位為空';
-        btn.className = 'btn btn-default btn-block';
-        hint.textContent = message || `目前已鎖定 ${lockedEmptySeats.size} 個空位。`;
+        btn.textContent = isEmptySeatLockMode ? '結束鎖定' : '鎖定空位';
+        btn.className = isEmptySeatLockMode ? 'btn btn-primary' : 'btn btn-default';
+        btn.setAttribute('aria-pressed', String(isEmptySeatLockMode));
+        hint.textContent = message || (isEmptySeatLockMode ? '點選空位以鎖定或解鎖' : '');
       }
 
-      function updatePreboundSeatUi(message) {
+      function updatePreboundSeatUi() {
         const hint = document.getElementById('preboundSeatHint');
         const clearButton = document.getElementById('clearPrebindingsBtn');
         if (!hint || !clearButton) return;
         const count = students.filter(student => isStudentDataRow(student) && student.prebound).length;
-        hint.textContent = message || (count
-          ? `已預先綁定 ${count} 位學生；隨機安排時會保留其位置。`
-          : '目前沒有預先綁定的座位。');
+        hint.textContent = count ? `已綁定 ${count} 人` : '';
         clearButton.style.display = count ? 'block' : 'none';
       }
 
@@ -786,8 +850,8 @@
           student.prebound = false;
         });
         renderStudentTable();
-        updatePreboundSeatUi('已解除所有預先綁定，目前座位維持不變。');
-        markExportDirty();
+        updatePreboundSeatUi();
+        markExportDirty('解除綁定');
       }
 
       function captureOriginalSeatState(force = false) {
@@ -798,6 +862,7 @@
             prebound: Boolean(student.prebound)
           }])),
           lockedEmptySeats: new Set(lockedEmptySeats),
+          parkedLocks: [...parkedLocks],
           rows: document.getElementById('seatRows')?.value || '6',
           cols: document.getElementById('seatCols')?.value || '6',
           podiumPosition: document.getElementById('podiumPosition')?.value || 'bottom'
@@ -811,6 +876,13 @@
         }
         if (!confirm('確定要恢復原始座位嗎？目前的座位、預先綁定與鎖定空位會被取代。')) return;
 
+        const restored = students.map(student => ({ ...student, position: '', prebound: false,
+          ...originalSeatState.studentStates.get(student) }));
+        const issues = seatProblems(restored, Number(originalSeatState.rows), Number(originalSeatState.cols), originalSeatState.lockedEmptySeats);
+        if (issues.length) return alert(issues.join('\n'));
+        gridRows = Number(originalSeatState.rows);
+        gridCols = Number(originalSeatState.cols);
+        parkedLocks = [...originalSeatState.parkedLocks];
         students.forEach(student => {
           const savedState = originalSeatState.studentStates.get(student);
           student.position = savedState?.position || '';
@@ -825,9 +897,9 @@
         selectedStudentIndex = null;
         firstSwapSeat = null;
         renderStudentTable();
-        updateEmptySeatLockUi(`已恢復原始座位，包含 ${lockedEmptySeats.size} 個鎖定空位。`);
+        updateEmptySeatLockUi();
         updatePreboundSeatUi();
-        markExportDirty();
+        markExportDirty('重置座位');
       }
 
       function toggleEmptySeatLockMode() {
@@ -836,7 +908,7 @@
         if (isEmptySeatLockMode && isSwapMode) {
           isSwapMode = false;
           firstSwapSeat = null;
-          updateSwapModeUi('已切換至鎖定空位模式。');
+          updateSwapModeUi();
         }
         updateEmptySeatLockUi();
         renderSeatGrid();
@@ -849,13 +921,11 @@
         if (isSwapMode) {
           if (isEmptySeatLockMode) {
             isEmptySeatLockMode = false;
-            updateEmptySeatLockUi('已切換至交換座位模式。');
+            updateEmptySeatLockUi();
           }
           selectedStudentIndex = null;
-          updateSwapModeUi('交換模式啟用中：請先點第一個位置。');
-        } else {
-          updateSwapModeUi('交換模式已關閉。');
         }
+        updateSwapModeUi();
         renderStudentTable();
       }
 
@@ -870,16 +940,11 @@
         const studentCount = students.filter(isStudentDataRow).length;
         const seatCount = document.getElementById('seatCount');
 
-        seatCount.className = 'form-control-static';
-        if (availableSeatCount === studentCount) {
-          seatCount.textContent = `${availableSeatCount}（符合人數）`;
-          seatCount.classList.add('text-success');
-        } else if (availableSeatCount < studentCount) {
-          seatCount.textContent = `${availableSeatCount}（當前座位數目不足）`;
-          seatCount.classList.add('text-danger');
-        } else {
-          seatCount.textContent = String(availableSeatCount);
-        }
+        const shortage = studentCount - availableSeatCount;
+        seatCount.className = shortage > 0 ? 'text-danger' : '';
+        seatCount.textContent = shortage > 0
+          ? `可用 ${availableSeatCount} 席，缺 ${shortage} 席`
+          : `可用 ${availableSeatCount} 席`;
       }
 
       function getSeatCoordinateFromIndex(index, cols) {
@@ -923,6 +988,7 @@
         const cols = Number(document.getElementById('seatCols').value) || 6;
         const total = rows * cols;
         seatGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        document.getElementById('seatLayout').style.setProperty('--column-count', cols);
         seatGrid.innerHTML = '';
 
         for (let i = 1; i <= total; i++) {
@@ -937,16 +1003,35 @@
           }
           seatCell.dataset.seat = i;
           const officerText = assigned ? getOfficerDisplay(assigned) : '';
+          const englishName = visibleEnglishName(assigned);
           seatCell.innerHTML = `
             ${assigned?.prebound ? '<span class="seat-binding-badge">已綁定</span>' : ''}
-            <div class="seat-name">${assigned ? `${escapeClassText(assigned.seat)} ${escapeClassText(assigned.name)}` : (lockedEmptySeats.has(i) ? '<span class="seat-empty">鎖定空位</span>' : '<span class="seat-empty">空位</span>')}</div>
-            <div class="seat-role">${officerText ? escapeClassText(officerText) : '&nbsp;'}</div>
-            <div class="seat-assistant">${assigned && getAssistantDisplay(assigned) ? escapeClassText(getAssistantDisplay(assigned)) : '&nbsp;'}</div>
+            <div class="seat-name">${assigned ? `<span class="student-no">${escapeClassText(assigned.seat)}</span> ${escapeClassText(assigned.name)}` : (lockedEmptySeats.has(i) ? '<span class="seat-empty">鎖定空位</span>' : '<span class="seat-empty">空位</span>')}</div>
+            ${englishName ? `<div class="seat-english" lang="en">${escapeClassText(englishName)}</div>` : ''}
+            <div class="seat-role">${officerText ? escapeClassText(officerText) : ''}</div>
+            <div class="seat-assistant">${assigned && getAssistantDisplay(assigned) ? escapeClassText(getAssistantDisplay(assigned)) : ''}</div>
           `;
+          seatCell.tabIndex = 0;
+          seatCell.setAttribute('role', 'button');
+          seatCell.setAttribute('aria-label', coordinate.label + ' ' + seatCell.textContent.trim());
+          seatCell.draggable = !!assigned && !isSwapMode && !isEmptySeatLockMode;
+          if (seatCell.draggable) {
+            const grip = document.createElement('span');
+            grip.className = 'drag-grip';
+            grip.textContent = '⠿';
+            seatCell.appendChild(grip);
+          }
+          seatCell.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            selectSeatButton(i);
+            seatGrid.children[i - 1]?.focus();
+          });
           seatCell.addEventListener('click', () => selectSeatButton(i));
           seatGrid.appendChild(seatCell);
         }
         updateSeatAssignmentUi();
+        renderPlanner();
       }
 
       function updateSeatAssignmentUi() {
@@ -956,7 +1041,7 @@
         const prebindControl = document.getElementById('seatPrebindControl');
         const prebindCheckbox = document.getElementById('seatPrebindCheckbox');
         if (!panel || !label || !select || !prebindControl || !prebindCheckbox) return;
-        if (!selectedSeat) {
+        if (!selectedSeat || isSwapMode || isEmptySeatLockMode) {
           panel.style.display = 'none';
           prebindControl.style.display = 'none';
           return;
@@ -965,9 +1050,10 @@
         const cols = Number(document.getElementById('seatCols').value) || 6;
         const coordinate = getSeatCoordinateFromIndex(selectedSeat, cols);
         const assigned = getStudentBySeatCoordinate(coordinate.row, coordinate.col);
-        label.textContent = `座位 ${coordinate.label}：指派給誰`;
+        label.textContent = `座位 ${coordinate.label}`;
         select.innerHTML = '<option value="">空位</option>';
         students.forEach((student, index) => {
+          if (!isStudentDataRow(student)) return;
           const option = document.createElement('option');
           option.value = String(index);
           option.textContent = `${student.seat || '-'} ${student.name || '未命名學生'}`;
@@ -978,7 +1064,7 @@
         prebindControl.style.display = assigned ? 'block' : 'none';
         prebindCheckbox.checked = Boolean(assigned?.prebound);
         prebindCheckbox.disabled = !assigned;
-        panel.style.display = 'block';
+        panel.style.display = 'flex';
       }
 
       function setStudentPrebound(index, shouldBind) {
@@ -988,7 +1074,7 @@
           student.prebound = false;
           renderStudentTable();
           updatePreboundSeatUi();
-          markExportDirty();
+          markExportDirty('調整綁定');
           return;
         }
 
@@ -1008,18 +1094,18 @@
           return;
         }
         const conflict = students.find((other, otherIndex) => (
-          otherIndex !== index && other.prebound && parsePositionCoordinate(other.position)?.label === position.label
+          otherIndex !== index && parsePositionCoordinate(other.position)?.label === position.label
         ));
         if (conflict) {
           const conflictLabel = [conflict.seat, conflict.name].filter(Boolean).join(' ') || '另一位學生';
-          alert(`位置 ${position.label} 已預先綁定給「${conflictLabel}」。`);
+          alert(`位置 ${position.label} 已指派給「${conflictLabel}」。`);
           renderStudentTable();
           return;
         }
         student.prebound = true;
         renderStudentTable();
         updatePreboundSeatUi();
-        markExportDirty();
+        markExportDirty('調整綁定');
       }
 
       function toggleSelectedSeatPrebinding(shouldBind) {
@@ -1036,39 +1122,200 @@
 
       function assignSelectedSeat(studentIndex) {
         if (!selectedSeat) return;
-        const rows = Number(document.getElementById('seatRows').value) || 6;
-        const cols = Number(document.getElementById('seatCols').value) || 6;
-        const coordinate = getSeatCoordinateFromIndex(selectedSeat, cols);
-        const coordinateLabel = coordinate.label;
-        const occupantIndex = getStudentIndexByCoordinateLabel(coordinateLabel);
-        if (lockedEmptySeats.has(selectedSeat) && occupantIndex === -1 && studentIndex !== '') {
-          updateSeatAssignmentUi();
-          return;
-        }
-
-        if (occupantIndex !== -1) {
-          students[occupantIndex].position = '';
-          students[occupantIndex].prebound = false;
-        }
-        if (studentIndex !== '') {
-          const nextIndex = Number(studentIndex);
-          if (!students[nextIndex]) return;
-          students.forEach((student, index) => {
-            if (index !== nextIndex && student.position === coordinateLabel) student.position = '';
-          });
-          students[nextIndex].position = coordinateLabel;
-          lockedEmptySeats.delete(selectedSeat);
+        const label = getSeatCoordinateFromIndex(selectedSeat, gridCols).label;
+        const occupant = getStudentIndexByCoordinateLabel(label);
+        if (studentIndex === '') {
+          if (occupant < 0) return;
+          captureOriginalSeatState();
+          students[occupant].position = '';
+          students[occupant].prebound = false;
+        } else {
+          const index = Number(studentIndex);
+          if (!students[index] || !isStudentDataRow(students[index]) || lockedEmptySeats.has(selectedSeat)) {
+            updateSeatAssignmentUi();
+            return;
+          }
+          const current = parsePositionCoordinate(students[index].position);
+          if (current && current.row <= gridRows && current.col <= gridCols) {
+            const from = (current.row - 1) * gridCols + current.col;
+            if (from !== selectedSeat && swapSeatAssignments(from, selectedSeat)) {
+              selectedStudentIndex = null;
+              renderStudentTable();
+            } else updateSeatAssignmentUi();
+            return;
+          }
+          if (occupant >= 0) {
+            alert('此位置已有學生，請先移動原本的學生或選擇空位。');
+            updateSeatAssignmentUi();
+            return;
+          }
+          const next = students.slice();
+          next[index] = { ...students[index], position: label };
+          if (!canChangePositions(next)) return updateSeatAssignmentUi();
+          captureOriginalSeatState();
+          students[index].position = label;
         }
         selectedStudentIndex = null;
         renderStudentTable();
-        updatePreboundSeatUi();
-        markExportDirty();
+        markExportDirty('指派座位');
       }
 
       function addStudentRow(record = { class: '', seat: '', position: '', studentId: '', name: '', officer: '', assistant: '' }) {
         students.push(ensureStudentShape(record));
         renderStudentTable();
         markExportDirty();
+      }
+
+      let quickRoleGroup = 'assistant';
+
+      function showRoleGroup(group) {
+        quickRoleGroup = group;
+        document.getElementById('quickAssistant').setAttribute('aria-pressed', String(group === 'assistant'));
+        document.getElementById('quickOfficer').setAttribute('aria-pressed', String(group === 'officer'));
+        renderQuickRoles();
+      }
+
+      function rolesForStudent(student, group) {
+        return group === 'assistant'
+          ? normalizeAssistantList(student.assistant)
+          : normalizeOfficerList(student.officers ?? student.officer);
+      }
+
+      function changeQuickRole(group, role, from, to) {
+        if (from === to || !role) return false;
+        if (from && (!students.includes(from) || !rolesForStudent(from, group).includes(role))) return false;
+        if (to && (!students.includes(to) || !isStudentDataRow(to) || rolesForStudent(to, group).includes(role))) return false;
+        for (const student of [from, to]) {
+          if (!student) continue;
+          const roles = rolesForStudent(student, group).filter(item => item !== role);
+          if (student === to) roles.push(role);
+          if (group === 'assistant') {
+            student.assistant = roles.join('、');
+          } else {
+            student.officers = roles;
+            student.officer = '';
+          }
+        }
+        renderStudentTable();
+        markExportDirty();
+        const notice = document.getElementById('quickRoleNotice');
+        if (notice) notice.textContent = to ? role + ' 已指派給 ' + studentLabel(to) : '已解除 ' + role;
+        return true;
+      }
+
+      function toggleQuickRoleForm(open = document.getElementById('quickRoleForm').hidden) {
+        const form = document.getElementById('quickRoleForm');
+        form.hidden = !open;
+        document.getElementById('newQuickRole').setAttribute('aria-expanded', String(open));
+        form.reset();
+        const input = document.getElementById('quickRoleName');
+        input.placeholder = quickRoleGroup === 'assistant' ? '自訂科目' : '自訂職務';
+        if (open) input.focus();
+      }
+
+      function addQuickRole() {
+        const role = document.getElementById('quickRoleName').value.trim();
+        const value = document.getElementById('quickRoleStudent').value;
+        if (normalizeRoleList(role)[0] !== role) return alert('請一次輸入一個科目或職務。');
+        if (value === '') return;
+        if (!changeQuickRole(quickRoleGroup, role, null, students[Number(value)])) {
+          alert('這位學生已擔任此職務。');
+        }
+      }
+
+      function renderQuickRoles(indexed = getIndexedStudentsBySeat()) {
+        const grid = document.getElementById('quickRoleGrid');
+        if (!grid) return;
+        const group = quickRoleGroup;
+        const roster = indexed.filter(({ student }) => isStudentDataRow(student));
+        const preset = group === 'assistant' ? assistantPreset : officerPreset;
+        const assignments = new Map(preset.map(role => [role, []]));
+        const labels = new Map();
+        for (const { student } of roster) {
+          const label = studentLabel(student);
+          labels.set(label, (labels.get(label) || 0) + 1);
+          for (const role of rolesForStudent(student, group)) {
+            if (!assignments.has(role)) assignments.set(role, []);
+            assignments.get(role).push(student);
+          }
+        }
+
+        function populate(select, selected, assigned) {
+          select.disabled = roster.length === 0;
+          select.title = select.disabled ? '請先新增或匯入學生' : '';
+          const placeholder = select.disabled ? '—' : selected ? '解除指派' : '選擇學生';
+          select.replaceChildren(new Option(placeholder, ''));
+          for (const { student, index } of roster) {
+            if (student !== selected && assigned.includes(student)) continue;
+            let label = studentLabel(student);
+            if (labels.get(label) > 1 || label === '未命名學生') {
+              label += '（' + (student.studentId || '名單第 ' + (index + 1) + ' 筆') + '）';
+            }
+            select.add(new Option(label, String(index), false, student === selected));
+          }
+        }
+
+        toggleQuickRoleForm(false);
+        populate(document.getElementById('quickRoleStudent'), null, []);
+        document.getElementById('newQuickRole').disabled = !roster.length;
+        grid.replaceChildren();
+
+        for (const [role, assigned] of assignments) {
+          const cell = document.createElement('div');
+          cell.className = 'quick-role';
+          const title = document.createElement('span');
+          title.className = 'quick-role-name';
+          title.textContent = role;
+          cell.appendChild(title);
+
+          function addSlot(selected, extra = false) {
+            const slot = document.createElement('div');
+            slot.className = 'quick-role-slot';
+            const select = document.createElement('select');
+            select.className = 'form-control' + (selected ? ' has-student' : '');
+            const label = role + (group === 'assistant' ? '小老師' : '');
+            select.setAttribute('aria-label', extra ? '加派' + label : label);
+            populate(select, selected, assigned);
+            select.onchange = () => {
+              const next = select.value === '' ? null : students[Number(select.value)];
+              const row = Array.from(grid.children).indexOf(cell);
+              if (changeQuickRole(group, role, selected, next)) {
+                const replacement = grid.children[row]?.querySelector('select');
+                replacement?.focus({ preventScroll: true });
+              }
+            };
+            slot.appendChild(select);
+            cell.appendChild(slot);
+            return slot;
+          }
+
+          if (!assigned.length) addSlot(null);
+          const slots = assigned.map(student => addSlot(student));
+          if (assigned.length && assigned.length < roster.length) {
+            const add = document.createElement('button');
+            add.type = 'button';
+            add.textContent = '＋';
+            add.title = '加派一位學生';
+            add.setAttribute('aria-label', role + '加派一位學生');
+            add.onclick = () => {
+              add.hidden = true;
+              const extra = addSlot(null, true);
+              const cancel = document.createElement('button');
+              cancel.type = 'button';
+              cancel.textContent = '×';
+              cancel.setAttribute('aria-label', '取消加派');
+              cancel.onclick = () => {
+                extra.remove();
+                add.hidden = false;
+                add.focus();
+              };
+              extra.appendChild(cancel);
+              extra.querySelector('select').focus();
+            };
+            slots[0].appendChild(add);
+          }
+          grid.appendChild(cell);
+        }
       }
 
       function renderRoleOptions(containerId, preset, selectedValues, inputName) {
@@ -1163,9 +1410,7 @@
         markExportDirty();
       }
 
-      function renderStudentTable() {
-        const tbody = document.getElementById('studentTableBody');
-        tbody.innerHTML = '';
+      function getIndexedStudentsBySeat() {
         const indexedStudents = students.map((student, index) => ({ student, index }));
         indexedStudents.sort((a, b) => {
           const aSeat = String(a.student.seat || '').trim();
@@ -1182,14 +1427,23 @@
           }
           return aSeat.localeCompare(bSeat, undefined, { numeric: true });
         });
+        return indexedStudents;
+      }
+
+      function renderStudentTable() {
+        const tbody = document.getElementById('studentTableBody');
+        tbody.innerHTML = '';
+        const indexedStudents = getIndexedStudentsBySeat();
+        renderQuickRoles(indexedStudents);
         indexedStudents.forEach(({ student, index }) => {
           const tr = document.createElement('tr');
           if (selectedStudentIndex === index) tr.classList.add('selected-row');
           tr.innerHTML = `
             <td><input class="form-control input-sm" value="${escapeClassText(student.class || '')}" onchange="updateStudentField(${index}, 'class', this.value)"></td>
-            <td><input class="form-control input-sm" value="${escapeClassText(student.seat || '')}" placeholder="輸入後自動帶入位置" onchange="updateStudentField(${index}, 'seat', this.value)"></td>
+            <td><input class="form-control input-sm" value="${escapeClassText(student.seat || '')}" placeholder="座號" title="依座號自動帶入位置" onchange="updateStudentField(${index}, 'seat', this.value)"></td>
             <td><input class="form-control input-sm" value="${escapeClassText(student.studentId || '')}" onchange="updateStudentField(${index}, 'studentId', this.value)"></td>
             <td><input class="form-control input-sm" value="${escapeClassText(student.name || '')}" onchange="updateStudentField(${index}, 'name', this.value)"></td>
+            <td><input class="form-control input-sm" aria-label="英文姓名" lang="en" value="${escapeClassText(student.englishName || '')}" onchange="updateStudentField(${index}, 'englishName', this.value)"></td>
             <td>${escapeClassText(getOfficerDisplay(student) || '-')}</td>
             <td>${escapeClassText(getAssistantDisplay(student) || '-')}</td>
             <td><input class="form-control input-sm" placeholder="例如 2,3" value="${escapeClassText(student.position || '')}" onchange="updateStudentField(${index}, 'position', this.value)"></td>
@@ -1200,7 +1454,7 @@
               </label>
             </td>
             <td>
-              <button class="btn btn-xs btn-primary" onclick="openRoleAssignmentModal(${index})">指派幹部或小老師</button>
+              <button class="btn btn-xs btn-primary" onclick="openRoleAssignmentModal(${index})">指派職務</button>
               <button class="btn btn-xs btn-default" onclick="selectStudentRow(${index})">選取</button>
               <button class="btn btn-xs btn-danger" onclick="removeStudentRow(${index})">刪除</button>
             </td>
@@ -1213,34 +1467,37 @@
 
       function updateStudentField(index, field, value) {
         if (!students[index]) return;
-        let addedBlankRow = false;
+        const student = students[index];
+        const edited = { ...student, [field]: value };
         if (field === 'seat') {
-          students[index][field] = value ? String(value).trim() : '';
-          const seatNumber = Number(students[index][field]);
-          const rows = Number(document.getElementById('seatRows').value) || 6;
-          const cols = Number(document.getElementById('seatCols').value) || 6;
-          if (students[index][field] && Number.isInteger(seatNumber) && seatNumber >= 1 && seatNumber <= rows * cols) {
-            students[index].position = getSeatCoordinateFromIndex(seatNumber, cols).label;
-          } else if (!students[index][field]) {
-            students[index].position = '';
-          }
-          if (students[index][field] && index === students.length - 1) {
-            students.push(ensureStudentShape());
-            addedBlankRow = true;
+          edited.seat = String(value).trim();
+          const number = Number(edited.seat);
+          if (!edited.seat) {
+            edited.position = '';
+            edited.prebound = false;
+          } else if (Number.isInteger(number) && number >= 1 && number <= gridRows * gridCols) {
+            edited.position = getSeatCoordinateFromIndex(number, gridCols).label;
           }
         } else if (field === 'position') {
-          const parsed = parsePositionCoordinate(value);
-          students[index][field] = parsed ? parsed.label : (value ? String(value).trim() : '');
-          if (!parsed) students[index].prebound = false;
-        } else {
-          students[index][field] = value;
+          edited.position = parsePositionCoordinate(value)?.label || String(value).trim();
+          if (!edited.position) edited.prebound = false;
         }
-        if (addedBlankRow) {
-          renderStudentTable();
-        } else {
+        if (field === 'seat' || field === 'position') {
+          const next = students.slice();
+          next[index] = edited;
+          if (!canChangePositions(next)) {
+            renderStudentTable();
+            return;
+          }
+        }
+        Object.assign(student, edited);
+        if (field === 'seat' && student.seat && index === students.length - 1) students.push(ensureStudentShape());
+        if (field === 'seat' || field === 'position') renderStudentTable();
+        else {
           renderSeatGrid();
+          renderQuickRoles();
         }
-        markExportDirty();
+        markExportDirty(field === 'position' || field === 'seat' ? '編輯座位' : undefined);
       }
 
       function selectStudentRow(index) {
@@ -1249,9 +1506,6 @@
       }
 
       function selectSeatButton(seat) {
-        if (selectedSeat !== null && selectedSeat !== seat) {
-          commitSelectedSeatAssignment();
-        }
         selectedSeat = seat;
         if (isEmptySeatLockMode) {
           const cols = Number(document.getElementById('seatCols').value) || 6;
@@ -1268,7 +1522,7 @@
           }
           updateEmptySeatLockUi();
           renderSeatGrid();
-          markExportDirty();
+          markExportDirty('鎖定空位');
           return;
         }
         if (isSwapMode) {
@@ -1276,37 +1530,20 @@
           return;
         }
         if (selectedStudentIndex !== null && students[selectedStudentIndex]) {
-          const cols = Number(document.getElementById('seatCols').value) || 6;
-          const coordinate = getSeatCoordinateFromIndex(seat, cols);
-          const occupantIndex = getStudentIndexByCoordinateLabel(coordinate.label);
-          if (lockedEmptySeats.has(seat) && occupantIndex === -1) {
+          if (!isStudentDataRow(students[selectedStudentIndex])) {
+            selectedStudentIndex = null;
+            renderStudentTable();
+            return alert('請先填寫學生資料。');
+          }
+          if (lockedEmptySeats.has(seat)) {
             updateEmptySeatLockUi('此位置已鎖定為空，請先解除空位鎖定。');
             renderSeatGrid();
             return;
           }
-          if (occupantIndex !== -1 && occupantIndex !== selectedStudentIndex) {
-            students[occupantIndex].position = '';
-            students[occupantIndex].prebound = false;
-          }
-          students[selectedStudentIndex].position = coordinate.label;
-          lockedEmptySeats.delete(seat);
-          renderStudentTable();
-          updatePreboundSeatUi();
-          markExportDirty();
+          assignSelectedSeat(String(selectedStudentIndex));
           return;
         }
         renderSeatGrid();
-      }
-
-      function commitSelectedSeatAssignment() {
-        const select = document.getElementById('seatAssignmentSelect');
-        if (!selectedSeat || !select || select.disabled) return;
-        const cols = Number(document.getElementById('seatCols').value) || 6;
-        const coordinate = getSeatCoordinateFromIndex(selectedSeat, cols);
-        const currentIndex = getStudentIndexByCoordinateLabel(coordinate.label);
-        const nextValue = select.value;
-        const alreadyCommitted = nextValue === '' ? currentIndex === -1 : String(currentIndex) === nextValue;
-        if (!alreadyCommitted) assignSelectedSeat(nextValue);
       }
 
       function getStudentIndexByCoordinateLabel(label) {
@@ -1317,7 +1554,17 @@
       }
 
       function swapSeatAssignments(firstSeat, secondSeat) {
-        const cols = Number(document.getElementById('seatCols').value) || 6;
+        if (firstSeat === secondSeat) return false;
+        if (lockedEmptySeats.has(firstSeat) || lockedEmptySeats.has(secondSeat)) {
+          updateSwapModeUi('鎖定空位不能作為交換位置。');
+          const status = document.getElementById('seatStatus');
+          if (status) {
+            status.classList.add('has-errors');
+            status.textContent = '此座位已鎖定為空位，請先解除鎖定。';
+          }
+          return false;
+        }
+        const cols = gridCols;
         const firstCoordinate = getSeatCoordinateFromIndex(firstSeat, cols).label;
         const secondCoordinate = getSeatCoordinateFromIndex(secondSeat, cols).label;
         const firstStudentIndex = getStudentIndexByCoordinateLabel(firstCoordinate);
@@ -1327,6 +1574,11 @@
           updateSwapModeUi('兩個位置皆為空位，未進行對調。');
           return;
         }
+        const next = students.slice();
+        if (firstStudentIndex !== -1) next[firstStudentIndex] = { ...students[firstStudentIndex], position: secondCoordinate };
+        if (secondStudentIndex !== -1) next[secondStudentIndex] = { ...students[secondStudentIndex], position: firstCoordinate };
+        if (!canChangePositions(next)) return false;
+        captureOriginalSeatState();
         if (firstStudentIndex !== -1) {
           students[firstStudentIndex].position = secondCoordinate;
         }
@@ -1334,7 +1586,8 @@
           students[secondStudentIndex].position = firstCoordinate;
         }
         updateSwapModeUi(`已對調 ${firstCoordinate} 與 ${secondCoordinate}。`);
-        markExportDirty();
+        markExportDirty('交換座位');
+        return true;
       }
 
       function handleSwapSeatClick(seat) {
@@ -1371,10 +1624,13 @@
         const student = students[index];
         const studentLabel = student?.name || student?.seat || '這筆學生資料';
         if (!confirm(`確定要刪除「${studentLabel}」的學生資料嗎？`)) return;
-        if (selectedStudentIndex === index) selectedStudentIndex = null;
+        selectedStudentIndex = null;
+        separationPairs = separationPairs.filter(pair => !pair.includes(index))
+          .map(pair => pair.map(i => i > index ? i - 1 : i));
         students.splice(index, 1);
+        if (!students.length) students.push(ensureStudentShape());
         renderStudentTable();
-        markExportDirty();
+        markExportDirty('刪除學生');
       }
 
       function getPreboundAllocation(rows, cols) {
@@ -1476,7 +1732,10 @@
           return;
         }
         const avoidPreviousSeat = document.getElementById('avoidPreviousSeat')?.checked !== false;
-        const assignment = buildRandomSeatAssignment(studentsToRandomize, coordinates, avoidPreviousSeat);
+        const assignment = separationPairs.length
+          ? arrangeWithRules(studentsToRandomize, coordinates, true, avoidPreviousSeat)
+          : buildRandomSeatAssignment(studentsToRandomize, coordinates, avoidPreviousSeat);
+        if (!assignment && separationPairs.length) return;
         if (!assignment) {
           alert('目前的綁定與空位限制無法讓所有學生避開前次位置。請增加可用座位、解除部分鎖定，或取消勾選「避免與前次座位重複」。');
           return;
@@ -1491,7 +1750,7 @@
         });
         renderStudentTable();
         updatePreboundSeatUi();
-        markExportDirty();
+        markExportDirty('隨機安排');
       }
 
       function clearAllSeatAssignments() {
@@ -1503,10 +1762,10 @@
         });
         selectedSeat = null;
         selectedStudentIndex = null;
-        updateEmptySeatLockUi(`已清空所有學生座位，保留 ${lockedEmptySeats.size} 個鎖定空位。`);
+        updateEmptySeatLockUi();
         renderStudentTable();
         updatePreboundSeatUi();
-        markExportDirty();
+        markExportDirty('清空座位');
       }
 
       function arrangeSeatsByVerticalDirection(columnStart, columnStep) {
@@ -1528,9 +1787,11 @@
           alert(`可用座位不足：尚有 ${studentsToArrange.length} 位學生，但只剩 ${coordinates.length} 個可分配座位。`);
           return;
         }
+        const assignment = separationPairs.length ? arrangeWithRules(studentsToArrange, coordinates, false, false) : null;
+        if (separationPairs.length && !assignment) return;
         captureOriginalSeatState();
         studentsToArrange.forEach((student, index) => {
-          student.position = coordinates[index] || '';
+          student.position = assignment ? assignment.get(student) : coordinates[index];
         });
         students.filter(student => !isStudentDataRow(student)).forEach(student => {
           student.position = '';
@@ -1538,7 +1799,7 @@
         });
         renderStudentTable();
         updatePreboundSeatUi();
-        markExportDirty();
+        markExportDirty('快速排列');
       }
 
       function quickArrangeSeats1() {
@@ -1557,15 +1818,14 @@
       function handleImport(event) {
         const file = event.target.files[0];
         if (!file) return;
+        if (typeof XLSX === 'undefined') return alert('Excel 元件尚未載入，請檢查網路後再試。');
         const reader = new FileReader();
+        reader.onerror = () => alert('無法讀取檔案，已保留原名單。');
         reader.onload = (e) => {
           try {
             const data = new Uint8Array(e.target.result);
             const workbook = XLSX.read(data, { type: 'array' });
-            const sheetName = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[sheetName];
-            const json = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-            importXlsxData(json);
+            readSeatWorkbook(workbook);
           } catch (err) {
             alert('無法讀取 XLSX 檔案，請確認格式正確。');
           }
@@ -1573,11 +1833,15 @@
         reader.readAsArrayBuffer(file);
       }
 
-      function importXlsxData(rows) {
-        if (!rows.length) return;
+      function importXlsxData(rows, settingRows = [], ruleRows = []) {
+        if (!rows.length) return alert('檔案沒有學生資料，已保留原名單。');
         const headers = rows[0].map(h => String(h).trim().toLowerCase());
         const headerMap = {};
         headers.forEach((header, index) => {
+          if (/英文(?:姓)?名|英語姓名|english[\s_-]*name/.test(header)) {
+            headerMap.englishName = index;
+            return;
+          }
           if (header.includes('班')) headerMap.class = index;
           if (header.includes('座號')) headerMap.seat = index;
           if (header.includes('位置') || header.includes('position') || header.includes('座標')) headerMap.position = index;
@@ -1588,56 +1852,78 @@
           if (header.includes('預先綁定') || header.includes('prebound') || header.includes('fixed')) headerMap.prebound = index;
         });
         if (!('class' in headerMap) || !('seat' in headerMap) || !('studentId' in headerMap) || !('name' in headerMap) || !('position' in headerMap)) {
-          alert('XLSX 標頭必須包含 班級、座號、學號、姓名、位置座標。可選擇新增 幹部、小老師。');
+          alert('XLSX 標頭必須包含 班級、座號、學號、姓名、位置座標。可另加英文姓名、幹部和小老師。');
           return;
         }
-        students = rows.slice(1).map(cols => {
+        const imported = rows.slice(1).map(cols => {
           const seatValue = cols[headerMap.seat];
           const rawPosition = cols[headerMap.position];
           const parsedPosition = parsePositionCoordinate(rawPosition);
           const positionValue = parsedPosition ? parsedPosition.label : (rawPosition === '' || rawPosition === undefined || rawPosition === null ? '' : String(rawPosition).trim());
           const seatLabel = seatValue === '' || seatValue === undefined || seatValue === null ? '' : String(seatValue).trim();
           return {
-            class: cols[headerMap.class] || '',
+            class: workbookText(cols[headerMap.class]),
             seat: seatLabel,
             position: positionValue,
-            studentId: cols[headerMap.studentId] || '',
-            name: cols[headerMap.name] || '',
+            studentId: workbookText(cols[headerMap.studentId]),
+            name: workbookText(cols[headerMap.name]),
+            englishName: workbookText(cols[headerMap.englishName]),
             officers: headerMap.officer !== undefined ? normalizeOfficerList(cols[headerMap.officer] || '') : [],
             officer: '',
             assistant: headerMap.assistant !== undefined ? cols[headerMap.assistant] || '' : '',
             prebound: headerMap.prebound !== undefined ? normalizePreboundValue(cols[headerMap.prebound]) : false
           };
-        }).map(ensureStudentShape);
-        selectedStudentIndex = null;
+        }).map(ensureStudentShape).filter(isStudentDataRow);
+        if (!imported.length || !imported.some(s => [s.seat, s.studentId, s.name, s.englishName].some(v => String(v).trim()))) {
+          return alert('檔案沒有有效的學生資料，已保留原名單。');
+        }
+        if (imported.length > 5000) return alert('匯入資料超過 5000 筆，已保留原名單。');
+        let data;
+        try {
+          const config = readSeatSettings(settingRows, imported);
+          const pairs = readSeatRules(ruleRows, imported);
+          data = validateClassData({
+            format: 'purplecarp-seat-layout', version: 1, students: imported,
+            ...config, separationPairs: pairs
+          });
+        } catch (error) {
+          return alert('匯入失敗，已保留原資料。\n' + error.message);
+        }
+        // Adjacency warnings are editable states. Keep those rules on import,
+        // but never replace a class with overlapping or invalid coordinates.
+        const errors = seatProblems(data.students, Number(data.settings.seatRows),
+          Number(data.settings.seatCols), new Set(data.lockedEmptySeats), []);
+        if (errors.length) return alert('匯入失敗，已保留原資料。\n' + errors.join('\n'));
+        if ((students.some(isStudentDataRow) || lockedEmptySeats.size || parkedLocks.length ||
+             document.getElementById('homeroomTeacher').value) &&
+            !confirm('匯入 ' + imported.length + ' 位學生，取代目前名單、座位設定與相鄰限制？' +
+              (settingRows.length ? '' : '\n此檔案沒有座位設定，將使用預設值。'))) return;
+        applyClassData(data);
         captureOriginalSeatState(true);
-        renderStudentTable();
-        markExportDirty();
+        markExportDirty('匯入名單');
       }
 
-      function exportStudents() {
-        if (!students.length) {
+      function exportStudents(blank = false) {
+        if (typeof XLSX === 'undefined') return alert('Excel 元件尚未載入，請檢查網路後再試。');
+        if (!blank && !students.some(isStudentDataRow)) {
           alert('目前沒有學生資料。');
           return;
         }
-        const exportFileName = requestExportFileName(getSeatLayoutExportBaseName(), 'xlsx');
+        const exportFileName = requestExportFileName(blank ? '空白學生資料' : getSeatLayoutExportBaseName(), 'xlsx');
         if (!exportFileName) return;
-        const rows = [['班級', '座號', '學號', '姓名', '幹部', '小老師', '位置座標', '預先綁定']];
-        students.forEach(student => {
-          rows.push([student.class || '', student.seat || '', student.studentId || '', student.name || '', getOfficerDisplay(student), getAssistantDisplay(student), student.position || '', student.prebound ? '是' : '']);
-        });
-        const worksheet = XLSX.utils.aoa_to_sheet(rows);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, '座位表');
-        const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-        const blob = new Blob([wbout], { type: 'application/octet-stream' });
+        let wbout;
+        try {
+          wbout = XLSX.write(createSeatWorkbook(blank), { bookType: 'xlsx', type: 'array' });
+        } catch (error) {
+          return alert('Excel 匯出失敗。\n' + error.message);
+        }
+        const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const link = document.createElement('a');
         const objectUrl = URL.createObjectURL(blob);
         link.href = objectUrl;
         link.download = exportFileName;
         link.click();
         setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
-        markExportClean();
       }
 
       function buildPdfPreview() {
@@ -1646,19 +1932,7 @@
       }
 
         function getStudentsSortedBySeat() {
-          return [...students].sort((a, b) => {
-            const aSeat = String(a.seat || '').trim();
-            const bSeat = String(b.seat || '').trim();
-            const aEmpty = aSeat === '';
-            const bEmpty = bSeat === '';
-            if (aEmpty && bEmpty) return 0;
-            if (aEmpty) return 1;
-            if (bEmpty) return -1;
-            const aNum = Number(aSeat);
-            const bNum = Number(bSeat);
-            if (!isNaN(aNum) && !isNaN(bNum)) return aNum - bNum;
-            return aSeat.localeCompare(bSeat, undefined, { numeric: true });
-          });
+          return getIndexedStudentsBySeat().map(entry => entry.student);
         }
 
         function getPdfTitle() {
@@ -1680,6 +1954,33 @@
           return { title: '19.5px', table: '15px', lineHeight: '1.15', cellPadding: '2px 4px' };
         }
 
+        function addPdfEnglishName(container, student, size) {
+          const englishName = visibleEnglishName(student);
+          if (!englishName) return;
+          const line = document.createElement('div');
+          line.lang = 'en';
+          line.textContent = englishName;
+          Object.assign(line.style, {
+            fontSize: size + 'px', lineHeight: '1.1', fontWeight: '400',
+            color: '#303846', overflowWrap: 'anywhere', minWidth: '0'
+          });
+          container.appendChild(line);
+        }
+
+        function nameTagText(student) {
+          return [String(student?.name || '').trim(), visibleEnglishName(student)].filter(Boolean).join(' ');
+        }
+
+        function setPdfNameTag(container, student) {
+          const label = document.createElement('span');
+          label.textContent = nameTagText(student);
+          if (visibleEnglishName(student)) {
+            label.dataset.nameTag = 'true';
+            Object.assign(label.style, { display: 'block', width: '100%', minWidth: '0', whiteSpace: 'nowrap' });
+          }
+          container.appendChild(label);
+        }
+
         function createNameListElement(orientation) {
           const listWrap = document.createElement('div');
           listWrap.style.display = 'flex';
@@ -1690,7 +1991,12 @@
 
           const sortedStudents = getStudentsSortedBySeat();
           const typo = getPdfListTypography(orientation, sortedStudents.length);
-          const nameFontSize = getPdfFontSize(`${parseFloat(typo.table) + 6}px`);
+          const bilingual = sortedStudents.some(visibleEnglishName);
+          if (bilingual) {
+            typo.cellPadding = '2px 3px';
+            typo.lineHeight = '1.1';
+          }
+          const nameFontSize = bilingual ? '14px' : getPdfFontSize(`${parseFloat(typo.table) + 6}px`);
 
           const title = document.createElement('div');
           title.textContent = '名條（座號 / 姓名）';
@@ -1709,7 +2015,7 @@
             const table = document.createElement('table');
             table.style.width = '100%';
             table.style.borderCollapse = 'collapse';
-            table.style.tableLayout = 'auto';
+            table.style.tableLayout = bilingual ? 'fixed' : 'auto';
             table.style.fontSize = getPdfFontSize(typo.table);
             table.style.lineHeight = typo.lineHeight;
 
@@ -1748,7 +2054,7 @@
                 seatTd.style.maxWidth = '5ch';
                 seatTd.style.whiteSpace = 'nowrap';
                 const nameTd = document.createElement('td');
-                nameTd.textContent = student ? String(student.name || '') : '';
+                setPdfNameTag(nameTd, student);
                 nameTd.style.border = '1px solid #bbb';
                 nameTd.style.padding = typo.cellPadding;
                 nameTd.style.fontSize = nameFontSize;
@@ -1771,7 +2077,7 @@
           const table = document.createElement('table');
           table.style.width = '100%';
           table.style.borderCollapse = 'collapse';
-          table.style.tableLayout = 'auto';
+          table.style.tableLayout = bilingual ? 'fixed' : 'auto';
           table.style.fontSize = getPdfFontSize(typo.table);
           table.style.lineHeight = typo.lineHeight;
 
@@ -1810,7 +2116,7 @@
               seatTd.style.maxWidth = '5ch';
               seatTd.style.whiteSpace = 'nowrap';
               const nameTd = document.createElement('td');
-              nameTd.textContent = student ? String(student.name || '') : '';
+              setPdfNameTag(nameTd, student);
               nameTd.style.border = '1px solid #bbb';
               nameTd.style.padding = typo.cellPadding;
               nameTd.style.fontSize = nameFontSize;
@@ -1843,11 +2149,13 @@
           const cols = Number(document.getElementById('seatCols').value) || 6;
           const total = rows * cols;
           const typo = getPdfSeatTypography(orientation, total);
+          const bilingual = students.some(visibleEnglishName);
           const cardFontAdjustment = orientation === 'landscape' ? -1 : 0;
           const panel = document.createElement('div');
           panel.style.display = 'flex';
           panel.style.flexDirection = 'column';
           panel.style.height = '100%';
+          if (bilingual) panel.style.minHeight = '0';
 
           const createPodiumBar = () => {
             const bar = document.createElement('div');
@@ -1878,13 +2186,14 @@
           grid.style.gap = typo.gap;
           grid.style.width = '100%';
           grid.style.flex = '1';
+          if (bilingual) grid.style.minHeight = '0';
 
           for (let i = 1; i <= total; i++) {
             const sourceIndex = flipGrid ? (total - i + 1) : i;
             const coordinate = getSeatCoordinateFromIndex(sourceIndex, cols);
             const assigned = getStudentBySeatCoordinate(coordinate.row, coordinate.col);
             const cell = document.createElement('div');
-            cell.style.minHeight = typo.minHeight;
+            cell.style.minHeight = bilingual ? '0' : typo.minHeight;
             cell.style.border = '1px solid #333';
             cell.style.padding = typo.cellPadding;
             cell.style.borderRadius = '1pt';
@@ -1943,8 +2252,18 @@
 
             cell.appendChild(seatNumberLabel);
             cell.appendChild(nameLabel);
-            cell.appendChild(officerDetail);
-            cell.appendChild(assistantDetail);
+            if (bilingual) {
+              cell.dataset.bilingualSeat = 'true';
+              cell.style.padding = '3px';
+              seatNumberLabel.style.marginTop = '0';
+              nameLabel.style.marginTop = '0';
+              addPdfEnglishName(cell, assigned, Math.max(11, parseFloat(typo.role) - 3));
+              if (getOfficerDisplay(assigned)) cell.appendChild(officerDetail);
+              if (getAssistantDisplay(assigned)) cell.appendChild(assistantDetail);
+            } else {
+              cell.appendChild(officerDetail);
+              cell.appendChild(assistantDetail);
+            }
             grid.appendChild(cell);
           }
 
@@ -2132,7 +2451,7 @@
           seat.style.fontSize = getPdfFontSize(rowFontSize);
 
           const name = document.createElement('div');
-          name.textContent = String(student.name || '');
+          setPdfNameTag(name, student);
           name.style.minWidth = '0';
           name.style.height = '100%';
           name.style.padding = '0 3px';
@@ -2162,7 +2481,8 @@
         layout.style.height = '100%';
         layout.style.minHeight = '0';
         layout.style.display = 'grid';
-        layout.style.gridTemplateColumns = 'minmax(0, 1fr) 35mm';
+        layout.style.gridTemplateColumns = students.some(visibleEnglishName)
+          ? 'minmax(0, 1fr) 42mm' : 'minmax(0, 1fr) 35mm';
         layout.style.gap = '8px';
 
         const leftColumn = document.createElement('div');
@@ -2247,7 +2567,7 @@
           header.style.gridTemplateColumns = 'minmax(0, 7fr) minmax(0, 3fr)';
           header.style.columnGap = '12px';
         } else if (layoutStyle === 'portrait-summary') {
-          header.style.gridTemplateColumns = 'minmax(0, 1fr) 35mm';
+          header.style.gridTemplateColumns = layoutElement.style.gridTemplateColumns;
           header.style.columnGap = '8px';
         } else {
           header.style.gridTemplateColumns = '1fr auto 1fr';
@@ -2297,8 +2617,29 @@
         wrapper.appendChild(layoutElement);
         document.body.appendChild(wrapper);
 
-        const availableWidth = wrapper.clientWidth;
-        const availableHeight = wrapper.clientHeight - header.offsetHeight - 6;
+        // Keep both names on one line, adjusting only labels that exceed their column.
+        for (const tag of layoutElement.querySelectorAll('[data-name-tag]')) {
+          if (tag.scrollWidth > tag.clientWidth && tag.clientWidth > 0) {
+            const size = parseFloat(getComputedStyle(tag).fontSize);
+            tag.style.fontSize = (size * (tag.clientWidth - 2) / tag.scrollWidth) + 'px';
+          }
+        }
+
+        // Measure within the actual A4 cells so long names and multiple duties
+        // shrink together only when they would run into the next row.
+        const bilingualCells = Array.from(layoutElement.querySelectorAll('[data-bilingual-seat]'));
+        for (let pass = 0; pass < 5; pass++) {
+          const crowded = bilingualCells.filter(cell => cell.scrollHeight > cell.clientHeight + 1);
+          if (!crowded.length) break;
+          for (const cell of crowded) {
+            for (const line of [cell, ...cell.children]) {
+              if (line.style.fontSize) line.style.fontSize = Math.max(8, parseFloat(line.style.fontSize) * 0.87) + 'px';
+            }
+          }
+        }
+        // The wrapper includes A4 margins. Only its content area is printable.
+        const availableWidth = layoutElement.clientWidth;
+        const availableHeight = layoutElement.clientHeight;
         const contentWidth = Math.max(layoutElement.scrollWidth, layoutElement.clientWidth);
         const contentHeight = Math.max(layoutElement.scrollHeight, layoutElement.clientHeight);
         const fitScale = Math.min(
@@ -2523,6 +2864,13 @@
         };
       }
 
+      function wordEnglishLine(student, width, size) {
+        const name = visibleEnglishName(student);
+        if (!name) return '';
+        const fitted = Math.min(size, (width - 80) / (20 * 0.58 * name.length));
+        return createWordParagraph(name, { size: fitted + 2, color: '303846' });
+      }
+
       function createEditableWordSeatTable(flipGrid, orientation, tableWidth, tableHeight) {
         const rows = Number(document.getElementById('seatRows').value) || 6;
         const cols = Number(document.getElementById('seatCols').value) || 6;
@@ -2548,14 +2896,18 @@
               continue;
             }
 
+            const english = wordEnglishLine(assigned, columnWidths[outputCol], Math.min(9, rowHeight / 135));
+            const officer = getOfficerDisplay(assigned);
+            const assistant = getAssistantDisplay(assigned);
             cells.push({
               content: [
                 createWordParagraph(assigned.seat || '', { size: typography.seat - 3, bold: true }),
                 createWordParagraph(assigned.name || '', { size: typography.name - 3, bold: true }),
-                createWordParagraph(getOfficerDisplay(assigned), { size: typography.role - 3, color: '444444' }),
-                createWordParagraph(getAssistantDisplay(assigned), { size: typography.role - 3, color: '444444' })
+                english,
+                english && !officer ? '' : createWordParagraph(officer, { size: typography.role - 3, color: '444444' }),
+                english && !assistant ? '' : createWordParagraph(assistant, { size: typography.role - 3, color: '444444' })
               ].join(''),
-              padding: 35
+              padding: english ? 15 : 35
             });
           }
           tableRows.push({ cells, height: rowHeight, heightRule: 'exact' });
@@ -2583,8 +2935,19 @@
           : `${seatTable}${createWordSpacer(50)}${podium}`;
       }
 
+      function wordNameTag(student, width, size) {
+        const text = nameTagText(student);
+        if (visibleEnglishName(student)) {
+          // Word uses twips for column widths. Reserve a full em for each CJK glyph.
+          const ems = Array.from(text).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.6), 0);
+          size = Math.min(size, 2 + (width - 80) / (20 * ems));
+        }
+        return createWordParagraph(text, { size, bold: true });
+      }
+
       function createEditableWordNameList(orientation, tableWidth) {
         const sortedStudents = getStudentsSortedBySeat();
+        const bilingual = sortedStudents.some(visibleEnglishName);
         const groupSize = orientation === 'landscape' ? 20 : 10;
         const groups = [];
         for (let index = 0; index < sortedStudents.length; index += groupSize) {
@@ -2612,11 +2975,11 @@
         const rows = [{ cells: headerCells, height: 280, heightRule: 'exact' }];
         for (let rowIndex = 0; rowIndex < groupSize; rowIndex++) {
           const cells = [];
-          groups.forEach(group => {
+          groups.forEach((group, groupIndex) => {
             const student = group[rowIndex];
             cells.push(
               { content: createWordParagraph(student?.seat || '', { size: 8 }), padding: 20 },
-              { content: createWordParagraph(student?.name || '', { size: 11, bold: true }), padding: 20 }
+              { content: wordNameTag(student, columnWidths[groupIndex * 2 + 1], 11), padding: bilingual ? 8 : 20 }
             );
           });
           rows.push({ cells, height: orientation === 'landscape' ? 300 : 260, heightRule: 'exact' });
@@ -2705,7 +3068,7 @@
             heightRule: 'exact',
             cells: [
               { content: createWordParagraph(student.seat || '', { size: 7.5 }), padding: 15 },
-              { content: createWordParagraph(student.name || '', { size: 9, bold: true }), padding: 15 }
+              { content: wordNameTag(student, columnWidths[1], 9), padding: 10 }
             ]
           });
         });
@@ -2751,7 +3114,7 @@
 
       function createEditableWordSummaryPage(podiumPosition, contentWidth) {
         const header = createEditableWordHeader(contentWidth);
-        const nameWidth = 2050;
+        const nameWidth = students.some(visibleEnglishName) ? 2400 : 2050;
         const leftWidth = contentWidth - nameWidth;
         const rotateToBottom = podiumPosition === 'top';
         const leftContent = `${createEditableWordRoleRoster(leftWidth - 80)}
@@ -2819,10 +3182,7 @@
       }
 
       function exportWordA4() {
-        if (!students.length) {
-          alert('請先新增或匯入學生資料。');
-          return;
-        }
+        if (!checkSeatExport()) return;
         const exportFileName = requestExportFileName(getSeatLayoutExportBaseName(), 'docx');
         if (!exportFileName) return;
 
@@ -2843,10 +3203,7 @@
       }
 
       function exportPdf() {
-        if (!students.length) {
-          alert('請先新增或匯入學生資料。');
-          return;
-        }
+        if (!checkSeatExport()) return;
         const exportFileName = requestExportFileName(getSeatLayoutExportBaseName(), 'pdf');
         if (!exportFileName) return;
         const layouts = createSelectedExportLayouts();
@@ -2889,6 +3246,8 @@
 
       document.addEventListener('DOMContentLoaded', init);
     </script>
-    <script src="js/class-storage.js?v=20261004-2"></script>
+    <script src="js/seat-planner.js?v=20261231-2"></script>
+    <script src="js/class-storage.js?v=20270101-1"></script>
+    <script src="js/seat-workbook.js?v=20270101-1"></script>
   </body>
 </html>

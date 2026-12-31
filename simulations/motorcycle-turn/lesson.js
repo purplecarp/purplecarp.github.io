@@ -355,20 +355,31 @@
   window.lesson = new Classroom({
     title:'烏薩奇騎摩托車過彎的傾角、俯視軌跡與受力分析',
     defaults:{kmh:54, radius:39, mass:100, muS:.75, muK:.60, speed:1, autoLean:true, lean:30},
-    controlsHelp:'播放中可即時調整車速與傾角。重力加速度取 10 m/s²。',
+    controlsHelp:'調整傾角會連動車速，直接調整車速會切回自動計算傾角。取 g = 10 m/s²。',
     controls:[
       {key:'lean', label:'車身傾角 θ', min:0, max:85, step:.1, digits:1, unit:'°', live:true},
       {key:'autoLean', label:'自動計算', type:'check', live:true},
-      {key:'kmh', label:'車速 v', min:0, max:108, step:1, unit:'km/h', live:true},
+      {key:'kmh', label:'車速 v', min:0, max:108, step:.1, digits:1, unit:'km/h', live:true},
       {key:'radius', label:'轉彎半徑 r', min:10, max:100, step:1, unit:'m'},
       {key:'muS', label:'靜摩擦係數 μₛ', min:.05, max:1, step:.05},
       {key:'muK', label:'動摩擦係數 μₖ', min:0, max:1, step:.05},
       {key:'mass', label:'人車總質量 m', min:50, max:300, step:5, unit:'kg'}
     ],
     normalize(p, key) {
-      if (key === 'kmh') rideFor(p).changeSpeed(p, window.lesson.time);
       if (key === 'lean') p.autoLean = false;
-      if (p.autoLean) p.lean = Number(M.state(p).angle.toFixed(1));
+      if (key === 'kmh') p.autoLean = true;
+      if (key === 'radius') delete p.ride;
+      if (p.autoLean) {
+        p.lean = M.state(p).angle;
+        // A speed derived at a larger radius may exceed the 85° control range.
+        if (p.lean > 85) {
+          p.kmh = M.state({...p, autoLean:false, lean:85}).kmh;
+          p.lean = 85;
+        }
+      }
+      if (key === 'kmh' || key === 'lean' || key === 'autoLean') {
+        rideFor(p).changeSpeed(p, window.lesson.time);
+      }
       p.muK = Math.min(p.muS, p.muK);
       document.getElementById('muK').max = p.muS;
     },
@@ -377,17 +388,20 @@
     duration:p => rideFor(p).end,
     views:[{label:'過彎演示與受力分析', draw:panels}],
     metrics(p,s) {
-      // Seeking or replaying can cross a previously recorded speed change.
-      if (p.kmh !== s.kmh) {
+      // Restore both linked controls when seeking across a speed or lean change.
+      const speedControl = document.getElementById('kmh');
+      const speedMax = Math.max(108, Math.ceil(s.kmh * 10) / 10);
+      if (Number(speedControl.max) !== speedMax) speedControl.max = speedMax;
+      if (p.kmh !== s.kmh || p.lean !== s.lean || p.autoLean !== s.autoLean) {
         p.kmh = s.kmh;
-        if (p.autoLean) p.lean = Number(s.angle.toFixed(1));
+        p.lean = s.lean;
+        p.autoLean = s.autoLean;
         window.lesson.sync();
       }
       updateGrip(s);
       updateValues(s);
-      const description = '所需 ' + s.angle.toFixed(1) + '°' +
-        (s.sliding ? '，無法維持' : s.tendency === 'balanced' ? '，平衡' :
-          s.tendency === 'inward' ? '，傾角過大' : '，傾角不足');
+      const description = p.autoLean ? '所需 ' + s.angle.toFixed(1) + '°' + (s.sliding ? '，無法維持' : '，平衡') :
+        '所需摩擦力 ' + s.required.toFixed(1) + ' N';
       if (comparison.textContent !== description) comparison.textContent = description;
       comparison.classList.toggle('warning', s.sliding || s.tendency !== 'balanced');
       return [
@@ -399,9 +413,9 @@
     },
     note(p,s) {
       if (!p.autoLean) {
-        const tip = s.tendency === 'balanced' ? '地面合力通過質心。' :
-          s.tendency === 'inward' ? '車身有向彎內傾倒的趨勢。' : '車身有向彎外傾倒的趨勢。';
-        return (s.sliding ? '車輛向彎外滑。' : '') + tip + '手動調角只改變姿態，軌跡仍依車速、半徑和摩擦力計算。';
+        if (!s.v) return '傾角為 0° 時，對應車速和摩擦力都為零。';
+        return s.sliding ? '所需摩擦力 mg tan θ 超過靜摩擦上限，車輛向彎外滑，實際摩擦力改為 μₖmg。' :
+          '固定轉彎半徑時，傾角越大，對應車速越高，所需靜摩擦力 fₛ = mg tan θ 也越大。';
       }
       if (s.sliding) return '靜摩擦力不足，車輛向彎外滑。白圈標示原定位置，正面圖下方的紅箭頭表示向外偏移的距離。';
       if (!s.v) return '車輛靜止，所需向心力為零。';

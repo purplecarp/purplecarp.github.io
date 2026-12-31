@@ -1,11 +1,13 @@
-﻿const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const model=require('../simulations/spring-shm/model.js');let config;
-vm.runInNewContext(fs.readFileSync(require.resolve('../simulations/spring-shm/lesson.js'),'utf8'),{window:{},PhysicsModel:model,LessonColors:{},Classroom:function(c){config=c;}});
-function vectors(params,phase=0){
- const p={...config.defaults,force:true,...params},arrows={};
- const ctx=new Proxy({}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const model=require('../simulations/spring-shm/model.js');
+const draw=require('../simulations/spring-shm/scene.js');
+const defaults={amplitude:.2,k:4,m:1,velocity:true,acceleration:true,force:true,trail:true};
+const ctx=new Proxy({}, {get:(target,key)=>target[key]??(()=>{})});
+function vectors(params,phase=0,W=800,H=450){
+ const p={...defaults,...params},arrows={};
  const state=model.state(p,phase*model.state(p,0).period);
- config.views[0].draw({p,width:800,height:450,ctx,text(){},line(){},dot(){},arrow(x,y,dx,dy,color,label){arrows[label]={dx,dy};}},state);
+ draw({W,H,ctx,text(){},line(){},dot(){},rect(){},arrow(x,y,dx,dy,color,label){arrows[label]={x,y,dx,dy};}},p,state,{},.30);
  return arrows;
 }
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
@@ -22,17 +24,26 @@ test('spring arrows: doubling mass halves acceleration and preserves force',()=>
   for(const label of ['aₓ','a']){near(second[label].dx,first[label].dx/2);near(second[label].dy,first[label].dy/2);}
  }
 });
-test('spring arrows: circle acceleration projects to spring acceleration and arrows stay bounded',()=>{
- for(const k of [1,10])for(const m of [.5,10])for(const amplitude of [.5,5])for(const phase of [0,.125,.25,.5,.75]){
-  const arrows=vectors({k,m,amplitude},phase);
-  near(arrows.a.dx,arrows['aₓ'].dx);
-  for(const label of ['F','aₓ','a'])assert.ok(Math.hypot(arrows[label].dx,arrows[label].dy)<=(label==='F'?80:1200)+1e-9);
+test('spring arrows: circle and block agree throughout the amplitude slider range',()=>{
+ for(const [W,H] of [[800,450],[500,315],[749,334],[341,327],[377,267]]){
+  for(const {k,m} of [{k:4,m:1},{k:1,m:4},{k:24,m:.25}]){
+   for(const phase of [0,.125,.25,.375,.5,.625,.75,.875]){
+    const base=vectors({k,m,amplitude:.05},phase,W,H);
+    for(let i=5;i<=30;i++){
+     const arrows=vectors({k,m,amplitude:i/100},phase,W,H);
+     near(arrows.a.dx,arrows['aₓ'].dx);
+     near(arrows.v.dx,arrows['vₓ'].dx);
+     for(const [label,{x,y,dx,dy}] of Object.entries(arrows)){
+      near(dx,base[label].dx*i/5);
+      near(dy,base[label].dy*i/5);
+      assert.ok(x+dx>=0 && x+dx<=W && y+dy>=0 && y+dy<=H,label+' outside canvas');
+     }
+    }
+   }
+  }
  }
 });
-
-test('spring arrows: default k=5 and m=5 acceleration remains clearly visible',()=>{
- assert.equal(config.defaults.k,5);assert.equal(config.defaults.m,5);
- const arrows=vectors({});
- near(Math.abs(arrows['aₓ'].dx),48);
- near(arrows.a.dx,arrows['aₓ'].dx);
+test('spring arrows: default acceleration is visible and vanishes at equilibrium',()=>{
+ assert.ok(Math.abs(vectors({})['aₓ'].dx)>=48);
+ for(const phase of [.25,.75])near(vectors({},phase)['aₓ'].dx,0);
 });

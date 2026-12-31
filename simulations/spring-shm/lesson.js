@@ -1,44 +1,242 @@
-﻿(() => {
- const C=LessonColors,M=PhysicsModel;
- function draw(a,s){
-  const p=a.p,W=a.width,H=a.height,eq=W*.46,sy=H-82,cy=(sy-40)/2,maxRadius=Math.max(25,Math.min(W*.23,cy-68,sy-cy-70)),scale=maxRadius/5,R=p.amplitude*scale;
-  const px=eq+s.x*scale,py=cy-s.circleY*scale;
-  a.text('圓周運動與水平投影',16,28,C.ink,W<500?20:24);
-  a.text(`已經過 ${(s.t/s.period).toFixed(2)} 個週期`,16,55,C.yellow,18);
-  a.ctx.strokeStyle=C.grid;a.ctx.lineWidth=2;a.ctx.beginPath();a.ctx.arc(eq,cy,R,0,Math.PI*2);a.ctx.stroke();
-  a.line(eq-R-25,cy,eq+R+25,cy,C.grid);a.line(eq,cy-R-10,eq,sy+14,C.ink,1.5,[4,5]);
-  if(p.trail){
-   // Anchor samples to the start so later frames only add dots, never move old ones.
-   const interval=.05,count=Math.floor(s.t/interval);
-   for(let i=0;i<=count;i++){
-    const z=M.state(p,i*interval);
-    a.dot(eq+z.x*scale,cy-z.circleY*scale,2,C.blue);
-    a.dot(eq+z.x*scale,sy+19,2,C.blue);
-   }
-  }
-  a.line(px,py,px,sy,C.blue,2,[5,6]);a.dot(px,py,8,C.blue);
-  const wall=20,end=px-17;
-  a.line(wall,sy-23,wall,sy+23,C.ink,4);a.line(wall,sy,end,sy,C.grid);
-  a.ctx.beginPath();a.ctx.moveTo(wall,sy);for(let i=1;i<=32;i++)a.ctx.lineTo(wall+(end-wall)*i/32,sy+(i===32?0:i%2?9:-9));a.ctx.strokeStyle=C.blue;a.ctx.lineWidth=2.5;a.ctx.stroke();
-  a.ctx.fillStyle=C.blue;a.ctx.fillRect(px-17,sy-17,34,34);
-  a.text('x = 0',eq+7,sy+22,C.ink,16);
-  // Fixed scales: the default 4 m/s² spans 48 px; 50 N spans 80 px.
-  // Do not normalize by the current k or m: their effect must remain visible.
-  const vScale=Math.min(80,R*.95)/(p.amplitude*s.omega),aScale=48/4,forceScale=80/50;
-  if(p.velocity){a.arrow(px,py,s.v*vScale,-s.circleVY*vScale,C.red,'v');a.arrow(px,sy-38,s.v*vScale,0,C.red,'vₓ');}
-  if(p.acceleration){a.arrow(px,py,s.a*aScale,-s.circleAY*aScale,C.orange,'a');a.arrow(px,sy+37,s.a*aScale,0,C.orange,'aₓ');}
-  if(p.force)a.arrow(px,sy+66,s.force*forceScale,0,C.green,'F');
+
+'use strict';
+for(const node of document.querySelectorAll('.tex')){
+ katex.render(node.textContent,node,{displayMode:node.classList.contains('display'),throwOnError:false});
+}
+const $=id=>document.getElementById(id),ticks=[...document.querySelectorAll('.ticks button')];
+let ink,blue,green,orange,purple,grid,muted,spring,sheet,field;
+function palette(){
+ const style=getComputedStyle(document.documentElement);
+ [ink,blue,green,orange,purple,grid,muted,spring,sheet,field]=['canvas-ink','blue','v','a','purple','grid','diagram-muted','spring','sheet','field'].map(key=>style.getPropertyValue('--'+key).trim());
+}
+palette();
+$('theme').onclick=()=>{
+ const root=document.documentElement;
+ root.dataset.mode=root.dataset.mode==='dark'?'light':'dark';
+ $('themeLabel').textContent=root.dataset.mode==='dark'?'淺色模式':'深色模式';
+ palette();updateLabel("theme",$("themeLabel").textContent);render();
+};
+function fill(input){
+ const pct=(input.value-input.min)/(input.max-input.min)*100;
+ input.style.setProperty('--progress',pct+'%');
+}
+let sceneBounds,drag=null;
+function dragScene(e){
+ const box=$('scene').getBoundingClientRect(),{E,R,cy,Y}=sceneBounds;
+ const x=e.clientX-box.left-E,y=e.clientY-box.top;
+ if(e.type==='pointerdown'){
+  if(!e.isPrimary||e.button!==0)return;
+  const kind=Math.abs(y-Y)<38?'block':Math.hypot(x,y-cy)<R+33?'circle':'';
+  if(!kind)return;
+  drag={kind,id:e.pointerId,back:q>.5&&q<1};
+  $('scene').setPointerCapture(e.pointerId);
  }
- function graph(key,label,color){return(a)=>{const s=M.state(a.p,0),bound=key==='x'?a.p.amplitude:key==='v'?a.p.amplitude*s.omega:a.p.amplitude*s.omega*s.omega;const data=Array.from({length:361},(_,i)=>{const t=a.time*i/360;return{x:t,y:M.state(a.p,t)[key]};});a.graph({xmax:a.duration,ymin:-bound*1.15,ymax:bound*1.15,ylabel:label,series:[{color,data}],points:[{x:a.time,y:M.state(a.p,a.time)[key],color}]});};}
- window.lesson=new Classroom({title:'彈簧與圓周運動',defaults:{k:5,m:5,amplitude:4,speed:1,trail:true,velocity:true,acceleration:true,force:false},
- controls:[{key:'k',label:'彈簧常數 k',min:1,max:10,step:1,unit:'N/m'},{key:'m',label:'質量 m',min:.5,max:10,step:.5,unit:'kg'},{key:'amplitude',label:'振幅 A',min:.5,max:5,step:.1,unit:'m'},{key:'trail',label:'等時距軌跡',type:'check',display:true},{key:'velocity',label:'速度與水平分量',type:'check',display:true},{key:'acceleration',label:'加速度與水平分量',type:'check',display:true},{key:'force',label:'彈簧回復力 F',type:'check',display:true}],
- state:M.state,duration:p=>3*M.state(p,0).period,playbackPeriod:p=>M.state(p,0).period,
- views:[{label:'圓周與彈簧',draw}],
- comparisonLayout:'side',
- comparisonViews:[{label:'位移－時間',draw:graph('x','x (m)',C.blue)},{label:'速度－時間',draw:graph('v','v (m/s)',C.red)},{label:'加速度－時間',draw:graph('a','a (m/s²)',C.orange)}],
- metrics:(p,s)=>[['位移 x',s.x.toFixed(2),'m'],['速度 vₓ',s.v.toFixed(2),'m/s'],['加速度 aₓ',s.a.toFixed(2),'m/s²'],['週期 T',s.period.toFixed(2),'s']],
- note:()=> '理想彈簧、無阻尼。圓周向量的水平分量與木塊同步；不同物理量的箭頭比例各自設定。',
- presets:[{label:'① 基本簡諧運動',values:{},question:'木塊通過平衡點時，速度與加速度各為多少？',answer:'通過平衡點時速率最大，加速度為零；在兩端反過來。'},
- {label:'② 只增加質量',values:{m:10},question:'質量變成兩倍，週期會如何變化？',answer:'T = 2π√(m/k)，質量兩倍時週期變成 √2 倍。'},
- {label:'③ 只將振幅減半',values:{amplitude:2},question:'振幅減半會改變理想彈簧的週期嗎？',answer:'週期不變，最大速率與最大加速度減半。'}]});
-})();
+ if(!drag||drag.id!==e.pointerId)return;
+ let phase;
+ if(drag.kind==='circle'){
+  if(Math.hypot(x,y-cy)<3)return;
+  phase=(Math.atan2(cy-y,x)/tau+1)%1;
+ }else{
+  phase=Math.acos(Math.min(1,Math.max(-1,x/R)))/tau;
+  if(drag.back)phase=1-phase;
+ }
+ if(Math.abs(phase*4-Math.round(phase*4))<.035)phase=Math.round(phase*4)/4;
+ seek(phase);
+}
+$('scene').onpointerdown=dragScene;
+$('scene').onpointermove=dragScene;
+$('scene').onlostpointercapture=()=>{drag=null};
+function updateLabel(id,label){
+ $(id).title=label;$(id).setAttribute('aria-label',label);
+ $(id).querySelector("span").textContent=label;
+}
+$('noteJump').onclick=()=>{stop();$('notes').showModal()};
+$('close').onclick=()=>$('notes').close();
+$('notes').addEventListener('click',e=>{
+ if(e.target!==$('notes'))return;
+ const r=$('notes').getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('notes').close();
+});
+function setPanel(visible){
+ $('settings').hidden=!visible;
+ $('settingsButton').setAttribute('aria-expanded',visible);
+ updateLabel('settingsButton',visible?'收合參數':'顯示參數');
+}
+$('settingsButton').onclick=()=>setPanel($('settings').hidden);
+let fallback=false,wasVisible=true;
+function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function showMode(){
+ const on=isFull()||fallback;
+ document.body.classList.toggle('max',on);
+ updateLabel('full',on?'還原畫面':'全螢幕');
+}
+function localFocus(enabled){
+ if(enabled){wasVisible=!$('settings').hidden;setPanel(false)}
+ else setPanel(wasVisible);
+ fallback=enabled;showMode();
+ if(enabled){
+  window.scrollTo(0,0);
+  $('notice').hidden=false;
+  clearTimeout(localFocus.timer);
+  localFocus.timer=setTimeout(()=>$('notice').hidden=true,3200);
+ }else $('notice').hidden=true;
+}
+$('full').onclick=async()=>{
+ const root=document.documentElement;
+ if(fallback){localFocus(false);return}
+ try{
+  if(isFull())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+  showMode();
+ }catch(err){if(!isFull())localFocus(true)}
+};
+document.addEventListener('fullscreenchange',showMode);
+document.addEventListener('webkitfullscreenchange',showMode);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fallback&&!$('notes').open)localFocus(false)});
+
+
+const pi=Math.PI, tau=2*pi;
+let q=0,playing=false,frameId=0,last=0,plotBounds;
+const fmt=(n,d=2)=>Math.abs(n)<1e-9?'0':(n>0?'+':'−')+Math.abs(n).toFixed(d);
+function model(){
+ const A=+$('A').value,m=+$('m').value,k=+$('k').value;
+ const p={amplitude:A,m,k,velocity:$('vel').checked,acceleration:$('acc').checked,
+          force:$('force').checked,trail:$('dots').checked};
+ const z=PhysicsModel.state(p,q*tau/Math.sqrt(k/m));
+ return {...z,p,A,m,k,w:z.omega,T:z.period,s:Math.sin(z.theta),c:Math.cos(z.theta),F:z.force};
+}
+function surface(id){
+ const el=$(id),W=el.clientWidth,H=el.clientHeight,d=Math.min(3,window.devicePixelRatio||1);
+ if(el.width!==Math.round(W*d)||el.height!==Math.round(H*d)){el.width=Math.round(W*d);el.height=Math.round(H*d)}
+ const ctx=el.getContext('2d');
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ function line(x,y,u,v,color=grid,w=1,dash=[]){
+  ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();ctx.setLineDash([]);
+ }
+ function text(label,x,y,color=ink,size=16,align='center',weight=550){
+  ctx.font=weight+' '+size+'px system-ui,"Microsoft JhengHei",sans-serif';ctx.textBaseline='middle';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(label,x,y);
+ }
+ function dot(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=color;ctx.fill()}
+ // Scale in CSS pixels. The canvas transform already accounts for pixel density.
+ const weight=Math.max(5.5,Math.min(8,Math.min(W,H)*.014));
+ function arrow(x,y,dx,dy,color){
+  const L=Math.hypot(dx,dy);
+  if(L<1e-8){dot(x,y,weight*.68,color);return}
+  // Keep the tip at the physical endpoint, tapering the head on short vectors.
+  const head=Math.min(2.55*weight,L*.68);
+  const wing=Math.min(1.25*weight,head*.63);
+  const shaft=Math.min(weight/2,wing*.48);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(Math.atan2(dy,dx));
+  ctx.beginPath();
+  ctx.moveTo(0,-shaft);
+  ctx.lineTo(L-head,-shaft);
+  ctx.lineTo(L-head,-wing);
+  ctx.lineTo(L,0);
+  ctx.lineTo(L-head,wing);
+  ctx.lineTo(L-head,shaft);
+  ctx.lineTo(0,shaft);
+  ctx.closePath();
+  ctx.strokeStyle=field;ctx.lineWidth=Math.min(2.5,shaft);ctx.stroke();
+  ctx.fillStyle=color;ctx.fill();
+  ctx.restore();
+ }
+ function rect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+ return {W,H,ctx,line,text,dot,arrow,rect};
+}
+function plot({A,w,T}){
+ const {W,H,ctx,line,text,dot}=surface('plot'),small=W<520;
+ const left=small?80:98,right=W-26,h=(H-34)/3,at=z=>left+z*(right-left);
+ const curveWidth=Math.max(4.2,Math.min(6,Math.min(W,H*1.5)*.0085));
+ const marker=curveWidth*.85+2,large=W>=620&&H>=360;
+ if(plotBounds?.left!==left||plotBounds?.right!==right){
+  const timeline=$('scrub').parentElement;
+  timeline.style.setProperty('--axis-left',left+'px');
+  timeline.style.setProperty('--axis-right',(W-right)+'px');
+ }
+ plotBounds={left,right};
+ const series=[['x (m)',blue,A,z=>Math.cos(tau*z)],['v (m/s)',green,A*w,z=>-Math.sin(tau*z)],['a (m/s²)',orange,A*w*w,z=>-Math.cos(tau*z)]];
+ for(let i=0;i<=4;i++){
+  const X=at(i/4);line(X,8,X,H-30,grid,1,[5,6]);text(['0','¼T','½T','¾T','T'][i],X,H-15,ink,large?17:15,'center',650);
+ }
+ line(at(q),6,at(q),H-30,muted,2);
+ series.forEach(([label,color,max,fn],j)=>{
+  const mid=h*(j+.5)+4,amp=Math.min(h*.36,h*.5-9);
+  text(label,10,mid,color,large?18:small?14:16,'left',700);
+  const n=Number(max.toPrecision(3)),size=large?16:small?13:14;
+  text(n,left-12,mid-amp,muted,size,'right');text('−'+n,left-12,mid+amp,muted,size,'right');
+  line(left,mid,right,mid,grid,1.3);ctx.beginPath();
+  for(let i=0;i<=240;i++){const p=i/240;ctx.lineTo(at(p),mid-amp*fn(p))}
+  ctx.strokeStyle=color;ctx.lineWidth=curveWidth;ctx.stroke();
+  const y=mid-amp*fn(q);
+  if(j===0){
+   const span=Math.min(.135,99/(right-left)),a=Math.max(0,q-span),b=Math.min(1,q+span);
+   const dy=amp*tau*Math.sin(tau*q);
+   const ya=y+dy*(a-q),yb=y+dy*(b-q);
+   ctx.save();
+   ctx.beginPath();ctx.rect(left-2,4,right-left+4,h);ctx.clip();
+   const dash=[9,8],tangent=curveWidth*.78;
+   line(at(a),ya,at(b),yb,sheet,tangent+2.5,dash);
+   line(at(a),ya,at(b),yb,green,tangent,dash);
+   ctx.restore();
+  }
+  dot(at(q),y,marker+2.5,sheet);dot(at(q),y,marker,color);
+ });
+}
+function render(){
+ const z=model(),{A,m,k,T,w,c,s,x,v,a,F}=z;
+ sceneBounds=drawSpringScene(surface('scene'),z.p,z,
+  {ink,blue,green,orange,purple,grid,muted,spring,field},Number($('A').max));
+ plot(z);
+ for(const key of ['x','v','a','F'])$(key).textContent=fmt(z[key],Math.abs(z[key])<.0005?4:Math.abs(z[key])<.01?3:2);
+ $('time').textContent='t = '+(T*q).toFixed(2)+' s　／　'+Number(q.toFixed(3))+' T';
+ $('scrub').value=Math.round(1000*q);fill($('scrub'));
+ $('scrub').setAttribute('aria-valuetext',(q*T).toFixed(2)+' 秒，'+(q*100).toFixed(1)+'% 週期');
+ ticks.forEach((b,i)=>b.setAttribute('aria-pressed',Math.abs(q-i/4)<1e-8));
+ const message=Math.abs(c)<1e-8?'向'+(s>0?'左':'右')+'通過平衡點 ｜ 速率最大，加速度為零。':
+ Math.abs(s)<1e-8?(c>0?'右':'左')+'端 ｜ 速度為零，加速度向'+(c>0?'左':'右')+'，量值最大。':
+ '平衡點'+(c>0?'右':'左')+'側 ｜ 向'+(s>0?'左':'右')+'，加速度向'+(c>0?'左':'右')+'，速率'+(c*s>0?'增加':'減少')+'。';
+ if($('status').textContent!==message)$('status').textContent=message;
+}
+function settings(){
+ const {A,m,k,T}=model();
+ $('Ao').textContent=A.toFixed(2)+' m';$('mo').textContent=m.toFixed(2)+' kg';$('ko').textContent=k+' N/m';
+ $('period').textContent=T.toFixed(2);$('freq').textContent=(1/T).toFixed(2);
+ $('ratio').textContent=(T/pi).toFixed(2)+' 倍';
+ for(const id of ['A','m','k'])fill($(id));
+ render();
+}
+function stop(){
+ playing=false;cancelAnimationFrame(frameId);$('play').textContent=q===1?'▶ 重播':'▶ 播放';
+}
+function seek(t){q=Math.max(0,Math.min(1,t));stop();render()}
+function advance(now){
+ if(!playing)return;
+ q+=(now-last)/1000*Number($('rate').value)/model().T;last=now;
+ if(q>=1){if($('loop').checked)q%=1;else return seek(1)}
+ render();frameId=requestAnimationFrame(advance);
+}
+$('play').onclick=()=>{
+ if(playing){stop();return}
+ if(q===1)q=0;
+ playing=true;last=performance.now();$('play').textContent='Ⅱ 暫停';frameId=requestAnimationFrame(advance);
+};
+$('start').onclick=()=>seek(0);
+$('scrub').oninput=e=>seek(Number(e.target.value)/1000);
+ticks.forEach((b,i)=>b.onclick=()=>seek(i/4));
+function params(A,m,k){
+ $('A').value=A;$('m').value=m;$('k').value=k;
+ q=0;stop();settings();
+}
+$('reset').onclick=()=>params(.2,1,4);
+document.querySelectorAll('[data-test]').forEach((b,i)=>b.onclick=()=>params(...[[.1,1,4],[.2,4,4],[.2,1,16]][i]));
+for(const id of ['A','m','k'])$(id).oninput=()=>{stop();settings()};
+for(const id of ['vel','acc','force','dots'])$(id).onchange=settings;
+function selectPlot(e){const {left,right}=plotBounds;seek(Math.round(1000*(e.clientX-$('plot').getBoundingClientRect().left-left)/(right-left))/1000)}
+$('plot').onpointerdown=e=>{$('plot').setPointerCapture(e.pointerId);selectPlot(e)};
+$('plot').onpointermove=e=>{if($('plot').hasPointerCapture(e.pointerId))selectPlot(e)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('resize',render);
+settings();new ResizeObserver(()=>render()).observe(document.querySelector('.views'));

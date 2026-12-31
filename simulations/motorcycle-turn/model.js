@@ -4,7 +4,11 @@
   const radToDeg = 180 / Math.PI;
 
   function state(p, t = 0) {
-    const v = p.kmh / 3.6;
+    // Keep the road radius fixed. Manual lean selects the speed for a
+    // balanced turn, even if the tires cannot supply the requested force.
+    const autoLean = p.autoLean !== false;
+    const v = autoLean ? p.kmh / 3.6 : Math.sqrt(p.radius * g * Math.tan(p.lean / radToDeg));
+    const kmh = autoLean ? p.kmh : v * 3.6;
     const normal = p.mass * g;
     const required = p.mass * v * v / p.radius;
     const limit = p.muS * normal;
@@ -12,9 +16,7 @@
     const critical = Math.abs(required - limit) <= 1e-9;
     const friction = sliding ? p.muK * normal : required;
     const angle = Math.atan(required / normal) * radToDeg;
-    // The selected pose does not supply extra lateral force. Compare its axis
-    // with the actual ground reaction, which changes when the tire slips.
-    const lean = p.autoLean === false ? p.lean : angle;
+    const lean = autoLean ? angle : p.lean;
     const reactionAngle = Math.atan(friction / normal) * radToDeg;
     const tiltError = lean - reactionAngle;
     const tendency = Math.abs(tiltError) < .05 ? 'balanced' : tiltError > 0 ? 'inward' : 'outward';
@@ -30,7 +32,7 @@
     const heading = omega * t;
     const x = omega ? p.radius - 2 * v / omega * Math.sin(heading / 2) ** 2 : p.radius;
     const y = omega ? v / omega * Math.sin(heading) : v * t;
-    return {t, v, kmh:p.kmh, distance:v*t, normal, required, limit, sliding, critical, friction, angle, maxAngle,
+    return {t, v, kmh, autoLean, distance:v*t, normal, required, limit, sliding, critical, friction, angle, maxAngle,
       lean, reactionAngle, tendency,
       minRadius, maxSpeed, ground, maxGround, heading, x, y, offset: Math.hypot(x, y) - p.radius};
   }
@@ -61,9 +63,9 @@
       const prev = parts.at(-1);
       const start = prev ? this.position(prev, t) :
         {x:p.radius, y:0, heading:0, distance:0};
-      const {kmh, v, sliding} = state(p);
+      const {kmh, v, sliding, autoLean, lean} = state(p);
       const skidStart = sliding && prev?.sliding ? prev.skidStart : start.distance;
-      const part = {...start, t, kmh, v, sliding, skidStart, radius:p.radius, muK:p.muK};
+      const part = {...start, t, kmh, v, autoLean, lean, sliding, skidStart, radius:p.radius, muK:p.muK};
       parts.push(part);
       this.end = this.endTime(part);
     }
@@ -112,7 +114,8 @@
     at(p, t) {
       const part = this.segments.findLast(segment => segment.t <= t);
       const pos = this.position(part, t);
-      return {...state({...p,kmh:part.kmh}), ...pos, t, offset:Math.hypot(pos.x,pos.y) - part.radius};
+      const {kmh, autoLean, lean} = part;
+      return {...state({...p, kmh, autoLean, lean}), ...pos, t, offset:Math.hypot(pos.x,pos.y) - part.radius};
     }
   }
 

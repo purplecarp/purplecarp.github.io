@@ -30,34 +30,54 @@ test('30 degrees is possible, but 53 degrees requires too much grip', () => {
   }
 });
 
-test('manual lean changes the roll tendency without changing the path or tire force', () => {
-  const p = {...base, radius:39};
-  const automatic = state(p,1);
-  near(automatic.lean,automatic.angle);
-  assert.equal(automatic.tendency,'balanced');
-  for (const [lean,tendency] of [[0,'outward'],[30,'balanced'],[53,'inward'],[85,'inward']]) {
-    const s = state({...p,autoLean:false,lean},1);
+test('manual lean sets the speed and static friction for the selected radius', () => {
+  for (const radius of [10,39,100]) for (const lean of [0,15,30,state(base).maxAngle]) {
+    const s = state({...base,radius,autoLean:false,lean},1);
+    const tangent = Math.tan(lean * Math.PI / 180);
     near(s.lean,lean);
-    assert.equal(s.tendency,tendency);
+    near(s.friction,1000*tangent);
+    near(s.ground,Math.hypot(1000,s.friction));
+    near(s.v,Math.sqrt(10*radius*tangent));
+    near(s.kmh,3.6*s.v);
+    near(s.heading,s.v/radius);
+    near(s.reactionAngle,lean);
+    assert.equal(s.tendency,'balanced');
     assert.equal(s.sliding,false);
-    near(s.friction,automatic.friction);
-    near(s.angle,automatic.angle);
-    near(s.x,automatic.x);
-    near(s.y,automatic.y);
+    assert.equal(s.critical,lean === state(base).maxAngle);
   }
 });
 
-test('a manual pose cannot restore grip and uses kinetic friction for the force direction', () => {
-  const p = {...base,radius:17,autoLean:false,lean:40};
-  const s = state(p,duration(p));
-  assert.ok(s.lean < s.angle);
-  assert.equal(s.tendency,'inward');
-  near(s.reactionAngle,Math.atan(.60)*180/Math.PI);
-  near(s.offset,3.4);
-  const aligned = state({...p,lean:s.reactionAngle},s.t);
-  assert.equal(aligned.tendency,'balanced');
-  assert.equal(aligned.sliding,true);
-  near(aligned.offset,s.offset);
+test('above the limiting lean, demand grows but the tire supplies kinetic friction', () => {
+  for (const lean of [37,53,85]) {
+    const p = {...base,autoLean:false,lean};
+    const s = state(p,duration(p));
+    assert.equal(s.sliding,true);
+    near(s.required,1000*Math.tan(lean*Math.PI/180));
+    near(s.friction,600);
+    assert.equal(s.tendency,'inward');
+    near(s.reactionAngle,Math.atan(.60)*180/Math.PI);
+    near(s.offset,6);
+  }
+});
+
+test('live lean changes preserve position and restore speed, mode and force on rewind', () => {
+  const ride = new Ride(base);
+  const manual = {...base,autoLean:false,lean:20};
+  const before = ride.at(base,2);
+  ride.changeSpeed(manual,2);
+  const after = ride.at(manual,2);
+  for (const key of ['x','y','heading','distance']) near(after[key],before[key]);
+  ride.changeSpeed({...manual,lean:53},3);
+  assert.equal(ride.at(base,3).sliding,true);
+  near(ride.at(base,3).friction,600);
+  near(ride.at(base,2.5).friction,state(manual).friction);
+  near(ride.at(base,2.5).lean,20);
+  assert.equal(ride.at(base,2.5).autoLean,false);
+  assert.equal(ride.at(manual,1).autoLean,true);
+  near(ride.at(manual,1).kmh,54);
+  ride.changeSpeed({...manual,lean:0},2.5);
+  near(ride.at(base,4).friction,0);
+  near(ride.at(base,4).distance,ride.at(base,2.5).distance);
 });
 
 test('mass scales forces but has no effect on lean, grip ratio or radius', () => {
